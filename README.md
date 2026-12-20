@@ -119,3 +119,115 @@ pwsh -File ./scripts/sync-ai-config.ps1 -TargetPath ../existing-repo -Stack next
 ## Contributing & Governance
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md), [CHANGELOG.md](./CHANGELOG.md), and [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md). Every rule change that weakens a security or correctness gate requires an approved ADR under `architecture/adr/`.
+
+# AI IDE Compatibility
+
+Developer OS is designed to be AI-tool independent.
+
+The same engineering standards, prompts, templates, workflows, and quality gates should work across different AI coding assistants.
+
+---
+
+## Supported AI IDEs
+
+| IDE / Tool | Status | Notes |
+|------------|--------|-------|
+| VS Code + GitHub Copilot | ✅ Supported | Primary development environment |
+| Gemini | ✅ Supported | Architecture, planning and implementation |
+| Claude Code | ✅ Supported | Deep engineering and code review |
+| Cursor | ✅ Supported | Reads project rules and AI instructions |
+| Windsurf | ✅ Supported | Uses repository rules and workflows |
+| Roo Code | ✅ Supported | Uses Developer OS standards |
+| Cline | ✅ Supported | Uses Developer OS standards |
+| OpenAI Codex CLI | ✅ Supported | Engineering tasks and automation |
+| OpenCode | ✅ Supported | Uses Developer OS as the project knowledge base |
+| Aider | ✅ Supported | Terminal-based AI development |
+| Continue.dev | ✅ Supported | Local AI workflows |
+
+---
+
+# Developer OS Workflow
+
+```
+Client Requirement
+        ↓
+Developer OS
+        ↓
+Architecture
+        ↓
+AI Agent
+        ↓
+Implementation
+        ↓
+Review
+        ↓
+Security
+        ↓
+Testing
+        ↓
+Deployment
+```
+
+---
+
+# Repository Priority
+
+Every AI assistant should follow this order:
+
+1. AGENTS.md
+2. Engineering Standards
+3. Stack Standards
+4. Project Templates
+5. AI Rules
+6. AI Workflows
+7. AI Memory
+8. Quality Gates
+9. Enterprise Personas
+10. Project Instructions
+
+If two instructions conflict, the higher priority item wins.
+
+---
+
+# Engineering Principles
+
+- Production-ready code only
+- Security by default
+- Maintainable architecture
+- Reusable components
+- Clean code
+- SOLID principles
+- OWASP practices
+- Performance first
+- Accessibility aware
+- Documentation required
+- Testable implementation
+- No unnecessary complexity
+- No duplicate logic
+- No placeholder implementations
+
+---
+
+# AI Behavior
+
+Every AI assistant should:
+
+- Understand the project before coding.
+- Follow the existing architecture.
+- Reuse existing components whenever possible.
+- Keep changes minimal and focused.
+- Preserve code consistency.
+- Respect project standards.
+- Avoid breaking existing functionality.
+- Generate production-quality code.
+- Perform a self-review before completing work.
+
+---
+
+# Mission
+
+Developer OS is the single source of engineering standards for every project.
+
+All AI tools must adapt to Developer OS.
+
+Developer OS must never be rewritten to fit a specific AI tool.
