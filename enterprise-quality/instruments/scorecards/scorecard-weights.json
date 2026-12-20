@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "1.0.0",
+  "instrumentId": "engineering-readiness-scorecard",
+  "scoringScale": {
+    "min": 0,
+    "max": 5,
+    "step": 0.5,
+    "formula": "sum((categoryScore / max) * weight)"
+  },
+  "minimumPassThreshold": 80,
+  "vetoPolicy": {
+    "capGradeOnVeto": "F",
+    "statusLabel": "VETOED",
+    "blocksRelease": true,
+    "hardVetoConditions": [
+      "confirmed-critical-or-unmitigated-high-vulnerability",
+      "missing-server-side-authz-or-cross-tenant-isolation-break",
+      "floating-point-arithmetic-in-financial-or-ledger-calculations",
+      "committed-secret-or-plaintext-credential-exposure",
+      "missing-verified-rollback-or-backup-recovery-path"
+    ]
+  },
+  "categories": [
+    {
+      "id": "security",
+      "label": "Security & Privacy",
+      "weight": 18,
+      "veto": true,
+      "minCategoryScore": 4.0,
+      "sourceRef": "../../../checklists/owasp-asvs.md"
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture & Modularity",
+      "weight": 14,
+      "veto": true,
+      "minCategoryScore": 3.5,
+      "sourceRef": "../../../.ai/architecture/clean-architecture.md"
+    },
+    {
+      "id": "domain_integrity",
+      "label": "Domain & Data Integrity",
+      "weight": 12,
+      "veto": true,
+      "minCategoryScore": 4.0,
+      "sourceRef": "../../../.ai/database/schema-design.md"
+    },
+    {
+      "id": "testing",
+      "label": "Testing & Quality Verification",
+      "weight": 12,
+      "veto": false,
+      "minCategoryScore": 3.0,
+      "sourceRef": "../../../.ai/standards/testing-standards.md"
+    },
+    {
+      "id": "performance",
+      "label": "Performance & Scalability",
+      "weight": 10,
+      "veto": false,
+      "minCategoryScore": 3.0,
+      "sourceRef": "../../../.ai/performance/README.md"
+    },
+    {
+      "id": "observability",
+      "label": "Observability & Incident Readiness",
+      "weight": 8,
+      "veto": false,
+      "minCategoryScore": 3.0,
+      "sourceRef": "../../../.ai/devops/observability-otel.md"
+    },
+    {
+      "id": "ci_cd",
+      "label": "CI/CD & Release Safety",
+      "weight": 8,
+      "veto": false,
+      "minCategoryScore": 3.0,
+      "sourceRef": "../../../.ai/standards/cicd-standards.md"
+    },
+    {
+      "id": "maintainability",
+      "label": "Maintainability & Code Health",
+      "weight": 8,
+      "veto": false,
+      "minCategoryScore": 3.0,
+      "sourceRef": "../../../.ai/rules/clean-code.md"
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility & UX Completeness",
+      "weight": 5,
+      "veto": false,
+      "minCategoryScore": 3.0,
+      "sourceRef": "../../../checklists/accessibility-wcag.md"
+    },
+    {
+      "id": "documentation",
+      "label": "Documentation & Operational Handoff",
+      "weight": 5,
+      "veto": false,
+      "minCategoryScore": 3.0,
+      "sourceRef": "../../../.ai/standards/documentation-standards.md"
+    }
+  ],
+  "gradeBands": [
+    {
+      "grade": "A",
+      "label": "Exemplary",
+      "minScore": 90,
+      "maxScore": 100,
+      "decision": "PASS",
+      "releasePermitted": true
+    },
+    {
+      "grade": "B",
+      "label": "Production Ready",
+      "minScore": 80,
+      "maxScore": 89.99,
+      "decision": "PASS",
+      "releasePermitted": true
+    },
+    {
+      "grade": "C",
+      "label": "Conditional Remediation",
+      "minScore": 70,
+      "maxScore": 79.99,
+      "decision": "CONDITIONAL",
+      "releasePermitted": false
+    },
+    {
+      "grade": "D",
+      "label": "Major Gaps",
+      "minScore": 55,
+      "maxScore": 69.99,
+      "decision": "BLOCKED",
+      "releasePermitted": false
+    },
+    {
+      "grade": "F",
+      "label": "Fail / Vetoed",
+      "minScore": 0,
+      "maxScore": 54.99,
+      "decision": "REJECT",
+      "releasePermitted": false
+    }
+  ]
+}
