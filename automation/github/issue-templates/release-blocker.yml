@@ -1,0 +1,81 @@
+name: Release Blocker
+description: Escalate a defect, security finding, or migration risk that must block an upcoming release.
+title: "blocker(release): "
+labels: ["workflow:release-blocker", "priority:p0"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A release blocker halts promotion of the target release until resolved or formally waived by the Release Manager and affected owner.
+
+  - type: input
+    id: target-release
+    attributes:
+      label: Target Release Tag / Version
+      placeholder: e.g., v2.4.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: blocker-category
+    attributes:
+      label: Blocker Category
+      options:
+        - Security Vulnerability / Compliance Failure
+        - Data Loss / Migration Corruption Risk
+        - Broken Core User Journey / Regression
+        - CI / Build / Signing / Provenance Failure
+        - Performance / Capacity Regression
+        - Legal / Licensing / Documentation Gate
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Critical — Release MUST stop immediately
+        - High — Requires fix or explicit VP/Security waiver
+    validations:
+      required: true
+
+  - type: input
+    id: owning-team
+    attributes:
+      label: Owning Team / DRI
+      placeholder: e.g., @org/billing-team
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Impact & Reproduction Evidence
+      description: Link failing workflow runs, commit SHA, logs (redacted), or reproduction steps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: exit-criteria
+    attributes:
+      label: Resolution / Exit Criteria
+      description: Define the exact test, scan, or verification required to clear this blocker.
+    validations:
+      required: true
+
+  - type: textarea
+    id: waiver-notes
+    attributes:
+      label: Workaround or Waiver Risk Assessment (Optional)
+      description: If requesting a waiver, state compensating controls and target remediation release.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Escalation Checklist
+      options:
+        - label: Release Manager has been notified about this blocker.
+          required: true
+        - label: No secrets, tokens, or unredacted PII are included in this issue.
+          required: true

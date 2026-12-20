@@ -1,0 +1,202 @@
+[
+  {
+    "name": "type:feature",
+    "color": "0e8a16",
+    "description": "New feature or user-facing capability"
+  },
+  {
+    "name": "type:bug",
+    "color": "d73a4a",
+    "description": "Defect or unintended behavior"
+  },
+  {
+    "name": "type:chore",
+    "color": "cfd3d7",
+    "description": "Routine maintenance, tooling, or housekeeping"
+  },
+  {
+    "name": "type:docs",
+    "color": "0075ca",
+    "description": "Documentation, guides, or ADR updates"
+  },
+  {
+    "name": "type:perf",
+    "color": "5319e7",
+    "description": "Performance optimization or latency improvement"
+  },
+  {
+    "name": "type:refactor",
+    "color": "a2eeef",
+    "description": "Code restructuring without behavior change"
+  },
+  {
+    "name": "type:test",
+    "color": "bfd4f2",
+    "description": "Automated tests or test harness improvements"
+  },
+  {
+    "name": "type:breaking-change",
+    "color": "b60205",
+    "description": "Backward-incompatible API, schema, or contract change"
+  },
+  {
+    "name": "priority:p0",
+    "color": "b60205",
+    "description": "Drop everything: active outage, breach, or release blocker"
+  },
+  {
+    "name": "priority:p1",
+    "color": "d93f0b",
+    "description": "Urgent: address in current sprint or hotfix window"
+  },
+  {
+    "name": "priority:p2",
+    "color": "fbca04",
+    "description": "Normal: schedule in upcoming sprint"
+  },
+  {
+    "name": "priority:p3",
+    "color": "c2e0c6",
+    "description": "Low: backlog item or nice-to-have improvement"
+  },
+  {
+    "name": "severity:critical",
+    "color": "8b0000",
+    "description": "Critical impact: data loss, RCE, or full service unavailability"
+  },
+  {
+    "name": "severity:high",
+    "color": "d93f0b",
+    "description": "High impact: major workflow degraded with no easy workaround"
+  },
+  {
+    "name": "severity:medium",
+    "color": "fbca04",
+    "description": "Medium impact: partial degradation with workaround available"
+  },
+  {
+    "name": "severity:low",
+    "color": "0e8a16",
+    "description": "Low impact: minor defect, cosmetic issue, or edge case"
+  },
+  {
+    "name": "stack:frontend",
+    "color": "1d76db",
+    "description": "React, Next.js, UI/UX, or design system changes"
+  },
+  {
+    "name": "stack:backend",
+    "color": "0052cc",
+    "description": "Node.js, Express, API, or service-layer changes"
+  },
+  {
+    "name": "stack:php",
+    "color": "4f5b93",
+    "description": "PHP 8.3+ or Laravel backend changes"
+  },
+  {
+    "name": "stack:mobile",
+    "color": "006b75",
+    "description": "React Native (Expo or CLI) mobile application changes"
+  },
+  {
+    "name": "stack:database",
+    "color": "5319e7",
+    "description": "PostgreSQL, MySQL, MongoDB schemas, queries, or migrations"
+  },
+  {
+    "name": "stack:infra",
+    "color": "3e4b9e",
+    "description": "Docker, Kubernetes, Terraform, CI/CD, or observability"
+  },
+  {
+    "name": "stack:3d",
+    "color": "7057ff",
+    "description": "Three.js, React Three Fiber, shaders, or WebGL changes"
+  },
+  {
+    "name": "domain:crm",
+    "color": "c5def5",
+    "description": "CRM leads, contacts, accounts, and pipeline domain"
+  },
+  {
+    "name": "domain:erp",
+    "color": "bfdadc",
+    "description": "ERP inventory, procurement, warehouse, or fulfillment domain"
+  },
+  {
+    "name": "domain:billing",
+    "color": "f9d0c4",
+    "description": "Billing, invoicing, taxes, payments, or double-entry ledger"
+  },
+  {
+    "name": "domain:auth",
+    "color": "e99695",
+    "description": "Authentication, RBAC/ABAC, SSO, or tenant isolation"
+  },
+  {
+    "name": "domain:platform",
+    "color": "d4c5f9",
+    "description": "Shared core platform, SDKs, or cross-cutting architecture"
+  },
+  {
+    "name": "security",
+    "color": "b60205",
+    "description": "Security vulnerability, hardening, or OWASP control"
+  },
+  {
+    "name": "security:advisory",
+    "color": "ee0701",
+    "description": "Tracked CVE or security advisory requiring remediation"
+  },
+  {
+    "name": "security:compliance",
+    "color": "d93f0b",
+    "description": "Audit, SOC 2, ISO 27001, GDPR, or PCI compliance item"
+  },
+  {
+    "name": "dependencies",
+    "color": "0366d6",
+    "description": "Automated or manual dependency version update"
+  },
+  {
+    "name": "deps:major",
+    "color": "d93f0b",
+    "description": "Major dependency upgrade requiring manual review"
+  },
+  {
+    "name": "deps:security",
+    "color": "b60205",
+    "description": "Fast-tracked dependency update fixing a vulnerability"
+  },
+  {
+    "name": "workflow:triage",
+    "color": "ededed",
+    "description": "Needs initial review, scoping, and label assignment"
+  },
+  {
+    "name": "workflow:blocked",
+    "color": "d93f0b",
+    "description": "Blocked by external dependency, decision, or upstream fix"
+  },
+  {
+    "name": "workflow:needs-info",
+    "color": "d876e3",
+    "description": "Waiting on reporter or author for more details"
+  },
+  {
+    "name": "workflow:needs-migration",
+    "color": "e99695",
+    "description": "Includes database or data migration requiring rollout plan"
+  },
+  {
+    "name": "workflow:ready-for-review",
+    "color": "0e8a16",
+    "description": "Ready for peer, domain, or security review"
+  },
+  {
+    "name": "workflow:release-blocker",
+    "color": "b60205",
+    "description": "Must be resolved or waived before cutting the next release"
+  }
+]

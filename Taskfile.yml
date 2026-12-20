@@ -1,0 +1,112 @@
+# Cross-platform task runner (https://taskfile.dev)
+# Run `task --list` to inspect available tasks.
+version: "3"
+
+vars:
+  NODE: node
+  VALIDATE_SCRIPT: scripts/validate-repo.mjs
+
+tasks:
+  default:
+    desc: List all available Developer OS tasks
+    cmds:
+      - task --list
+
+  validate:
+    desc: Run full repository validation (md size, JSON, links, secrets)
+    cmds:
+      - "{{.NODE}} ./{{.VALIDATE_SCRIPT}}"
+
+  validate:links:
+    desc: Validate internal relative Markdown links
+    cmds:
+      - "{{.NODE}} ./{{.VALIDATE_SCRIPT}} --links"
+
+  validate:json:
+    desc: Validate strict JSON syntax across configs, MCP, VS Code, and templates
+    cmds:
+      - "{{.NODE}} ./{{.VALIDATE_SCRIPT}} --json"
+
+  validate:env:
+    desc: Validate .env against .env.example (no secret values printed)
+    cmds:
+      - "{{.NODE}} ./automation/scripts/validate-env.mjs --example {{.EXAMPLE | default \".env.example\"}} --env {{.ENV_FILE | default \".env\"}}"
+
+  commit:check:
+    desc: Verify a Conventional Commit message file or string
+    cmds:
+      - "{{.NODE}} ./automation/scripts/check-commit.mjs {{.CLI_ARGS}}"
+
+  changelog:preview:
+    desc: Preview generated changelog from git Conventional Commits (dry-run)
+    cmds:
+      - "{{.NODE}} ./automation/scripts/generate-changelog.mjs --dry-run"
+
+  version:preview:
+    desc: Preview SemVer bump (pass -- patch | minor | major)
+    cmds:
+      - "{{.NODE}} ./automation/scripts/bump-version.mjs --dry-run {{.CLI_ARGS}}"
+
+  security:scan:
+    desc: Run security scanners (gitleaks/semgrep/trivy when available + repo fallback)
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/security-scan.ps1
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/security-scan.sh
+        platforms: [linux, darwin]
+
+  audit:deps:
+    desc: Run dependency audits (pnpm/npm/composer as lockfiles exist)
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/audit-deps.ps1
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/audit-deps.sh
+        platforms: [linux, darwin]
+
+  format:check:
+    desc: Check formatting without writing files
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/format-all.ps1 -Check
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/format-all.sh --check
+        platforms: [linux, darwin]
+
+  format:write:
+    desc: Apply code and markdown formatting
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/format-all.ps1
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/format-all.sh
+        platforms: [linux, darwin]
+
+  lint:
+    desc: Run linters and repository integrity checks
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/lint-all.ps1
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/lint-all.sh
+        platforms: [linux, darwin]
+
+  test:
+    desc: Run project test suites when configured
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/run-tests.ps1
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/run-tests.sh
+        platforms: [linux, darwin]
+
+  build:
+    desc: Run project build checks when configured
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/build-all.ps1
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/build-all.sh
+        platforms: [linux, darwin]
+
+  update:
+    desc: Safely update local repo and validate integrity
+    cmds:
+      - cmd: pwsh -NoProfile -File ./automation/scripts/update-os.ps1
+        platforms: [windows]
+      - cmd: bash ./automation/scripts/update-os.sh
+        platforms: [linux, darwin]

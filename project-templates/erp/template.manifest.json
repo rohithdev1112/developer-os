@@ -1,0 +1,105 @@
+{
+  "id": "erp",
+  "name": "ERP Starter Pack",
+  "version": "1.0.0",
+  "module": "project-templates",
+  "category": "business-domain",
+  "stack": {
+    "frontend": ["nextjs", "react", "typescript", "tailwindcss"],
+    "backend": ["nodejs", "express", "php-optional"],
+    "database": ["postgresql"],
+    "cacheAndQueues": ["redis"],
+    "validation": ["zod", "openapi-3.1"],
+    "testing": ["vitest-or-jest", "playwright", "real-postgres-integration"]
+  },
+  "tenancyModel": "multi-tenant-pool-with-legal-entity-segregation-and-rls",
+  "requiredEnvVars": [
+    "NODE_ENV",
+    "PORT",
+    "APP_BASE_URL",
+    "DATABASE_URL",
+    "DATABASE_READ_REPLICA_URL",
+    "REDIS_URL",
+    "JWT_ISSUER",
+    "JWT_AUDIENCE",
+    "JWT_PRIVATE_KEY_REF",
+    "KMS_KEY_ID",
+    "OBJECT_STORAGE_BUCKET",
+    "OBJECT_STORAGE_REGION",
+    "OBJECT_STORAGE_ENDPOINT",
+    "DEFAULT_COSTING_METHOD",
+    "THREE_WAY_MATCH_PRICE_TOLERANCE_BPS",
+    "THREE_WAY_MATCH_QTY_TOLERANCE_BPS",
+    "FISCAL_YEAR_START_MONTH",
+    "OUTBOX_RELAY_INTERVAL_MS",
+    "PDF_WORKER_CONCURRENCY",
+    "OTEL_EXPORTER_OTLP_ENDPOINT"
+  ],
+  "standardsRefs": [
+    "AGENTS.md",
+    ".ai/standards/README.md",
+    ".ai/standards/folder-structure.md",
+    ".ai/standards/folder-structures/erp.md",
+    ".ai/standards/naming.md",
+    ".ai/standards/api-standards.md",
+    ".ai/standards/database-standards.md",
+    ".ai/standards/testing-standards.md",
+    ".ai/standards/git.md",
+    ".ai/standards/branching.md",
+    ".ai/standards/deployment-standards.md",
+    "stack-standards/domains/erp.md",
+    "stack-standards/database/postgresql.md"
+  ],
+  "moduleRefs": [
+    ".ai/domains/erp.md",
+    ".ai/database/double-entry-ledger.md",
+    ".ai/database/multi-tenancy-rls.md",
+    ".ai/database/transactions.md",
+    ".ai/database/auditing.md",
+    ".ai/security/multi-tenant-isolation.md",
+    ".ai/security/authorization-rbac-abac.md",
+    ".ai/security/uploads.md",
+    ".ai/ui-ux/crm-erp-dashboard-ux.md",
+    ".ai/ui-ux/data-tables-grids.md"
+  ],
+  "aiContext": {
+    "standardsTemplate": "project-templates/erp/blueprint.md#7-ai-project-context-template",
+    "targetPath": ".ai/memory/project-standards.md",
+    "registryRef": ".ai/skills/registry.json",
+    "copyExternalSkills": false,
+    "keyInvariants": [
+      "append-only-stock-ledger",
+      "sorted-sku-lock-order",
+      "three-way-match-ap-control",
+      "fiscal-period-lock",
+      "segregation-of-duties",
+      "fixed-decimal-uom-math",
+      "gapless-fiscal-numbering"
+    ]
+  },
+  "skillsTags": ["erp", "pdf", "xlsx", "export", "reports", "dashboard", "workflow", "testing", "playwright"],
+  "ciWorkflows": [
+    ".github/workflows/ci-node.yml",
+    ".github/workflows/ci-nextjs.yml",
+    ".github/workflows/dependency-audit.yml",
+    ".github/workflows/security-scan.yml",
+    ".github/workflows/docker-build.yml",
+    ".github/workflows/pr-checks.yml"
+  ],
+  "dockerTemplates": [
+    "docker/node-api.Dockerfile",
+    "docker/nextjs.Dockerfile",
+    "docker/docker-compose.postgres.yml",
+    "docker/docker-compose.redis.yml",
+    "docker/docker-compose.nextjs.yml",
+    "docker/security-hardening.md"
+  ],
+  "checklists": [
+    "project-templates/erp/checklists.md",
+    "checklists/crm-erp-compliance.md",
+    "checklists/database-migration.md",
+    "checklists/owasp-asvs.md",
+    "checklists/disaster-recovery.md",
+    "checklists/production-launch.md"
+  ]
+}

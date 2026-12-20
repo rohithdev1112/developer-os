@@ -1,0 +1,137 @@
+name: Backup Integrity Verification
+
+on:
+  workflow_call:
+    inputs:
+      backup_path:
+        description: "Path to PostgreSQL custom-format dump (.dump) or plain SQL (.sql) backup"
+        required: true
+        type: string
+      checksum_path:
+        description: "Optional path to SHA-256 checksum file matching backup_path"
+        required: false
+        type: string
+        default: ""
+      postgres_version:
+        description: "PostgreSQL major version tag for ephemeral restore verification"
+        required: false
+        type: string
+        default: "16"
+      smoke_query:
+        description: "Read-only SQL verification query executed after restore"
+        required: false
+        type: string
+        default: "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';"
+  workflow_dispatch:
+    inputs:
+      backup_path:
+        description: "Path to PostgreSQL custom-format dump (.dump) or plain SQL (.sql) backup"
+        required: true
+        type: string
+      checksum_path:
+        description: "Optional path to SHA-256 checksum file matching backup_path"
+        required: false
+        type: string
+        default: ""
+      postgres_version:
+        description: "PostgreSQL major version tag for ephemeral restore verification"
+        required: false
+        type: string
+        default: "16"
+      smoke_query:
+        description: "Read-only SQL verification query executed after restore"
+        required: false
+        type: string
+        default: "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-restore:
+    name: Verify Checksum & Ephemeral Restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:${{ inputs.postgres_version }}-alpine
+        env:
+          POSTGRES_DB: restore_verify
+          POSTGRES_USER: postgres
+          # Ephemeral CI-only password; replace via secrets for non-ephemeral targets
+          POSTGRES_PASSWORD: ci_ephemeral_verify_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d restore_verify"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate backup file and optional SHA-256 checksum
+        env:
+          BACKUP_PATH: ${{ inputs.backup_path }}
+          CHECKSUM_PATH: ${{ inputs.checksum_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "${BACKUP_PATH}" ]]; then
+            echo "::error::Backup file not found: ${BACKUP_PATH}"
+            exit 1
+          fi
+          if [[ ! -s "${BACKUP_PATH}" ]]; then
+            echo "::error::Backup file is empty: ${BACKUP_PATH}"
+            exit 1
+          fi
+
+          if [[ -n "${CHECKSUM_PATH}" ]]; then
+            if [[ ! -f "${CHECKSUM_PATH}" ]]; then
+              echo "::error::Checksum file not found: ${CHECKSUM_PATH}"
+              exit 1
+            fi
+            sha256sum --check "${CHECKSUM_PATH}"
+          else
+            echo "No checksum file provided; printing observed digest:"
+            sha256sum "${BACKUP_PATH}"
+          fi
+
+      - name: Restore backup into ephemeral PostgreSQL and run smoke query
+        env:
+          BACKUP_PATH: ${{ inputs.backup_path }}
+          SMOKE_QUERY: ${{ inputs.smoke_query }}
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGDATABASE: restore_verify
+          PGPASSWORD: ci_ephemeral_verify_only
+        shell: bash
+        run: |
+          set -euo pipefail
+          START_TS="$(date +%s)"
+
+          case "${BACKUP_PATH}" in
+            *.dump|*.backup)
+              pg_restore --no-owner --no-privileges --exit-on-error --dbname="${PGDATABASE}" "${BACKUP_PATH}"
+              ;;
+            *.sql)
+              psql -v ON_ERROR_STOP=1 --file="${BACKUP_PATH}"
+              ;;
+            *)
+              echo "::error::Unsupported backup extension for ${BACKUP_PATH}. Use .dump, .backup, or .sql."
+              exit 1
+              ;;
+          esac
+
+          psql -v ON_ERROR_STOP=1 --tuples-only --no-align --command="${SMOKE_QUERY}"
+          ELAPSED=$(( $(date +%s) - START_TS ))
+          echo "Restore verification succeeded in ${ELAPSED}s."

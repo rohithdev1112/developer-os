@@ -1,0 +1,171 @@
+name: Build & Attest Artifacts
+
+on:
+  workflow_call:
+    inputs:
+      node_version:
+        description: "Node.js version used for build"
+        required: false
+        type: string
+        default: "22"
+      working_directory:
+        description: "Directory containing package.json"
+        required: false
+        type: string
+        default: "."
+      build_command:
+        description: "Build command executed via argv splitting"
+        required: false
+        type: string
+        default: "npm run build"
+      artifact_name:
+        description: "Base name for uploaded artifact archive"
+        required: false
+        type: string
+        default: "release-artifact"
+      artifact_dir:
+        description: "Relative directory containing built outputs to package"
+        required: false
+        type: string
+        default: "dist"
+      attest_provenance:
+        description: "Generate SLSA build provenance attestation for packaged archive"
+        required: false
+        type: boolean
+        default: true
+      retention_days:
+        description: "Artifact retention window in days"
+        required: false
+        type: number
+        default: 30
+  workflow_dispatch:
+    inputs:
+      node_version:
+        description: "Node.js version used for build"
+        required: false
+        type: string
+        default: "22"
+      working_directory:
+        description: "Directory containing package.json"
+        required: false
+        type: string
+        default: "."
+      build_command:
+        description: "Build command executed via argv splitting"
+        required: false
+        type: string
+        default: "npm run build"
+      artifact_name:
+        description: "Base name for uploaded artifact archive"
+        required: false
+        type: string
+        default: "release-artifact"
+      artifact_dir:
+        description: "Relative directory containing built outputs to package"
+        required: false
+        type: string
+        default: "dist"
+      attest_provenance:
+        description: "Generate SLSA build provenance attestation for packaged archive"
+        required: false
+        type: boolean
+        default: true
+      retention_days:
+        description: "Artifact retention window in days"
+        required: false
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, Checksum & Attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: "npm"
+          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+
+      - name: Install dependencies (frozen lockfile)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+
+      - name: Build project
+        env:
+          BUILD_CMD: ${{ inputs.build_command }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r -a CMD_ARGS <<< "${BUILD_CMD}"
+          "${CMD_ARGS[@]}"
+
+      - name: Package build archive and generate SHA-256 checksum
+        env:
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          ARTIFACT_DIR: ${{ inputs.artifact_dir }}
+          WORKING_DIR: ${{ inputs.working_directory }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${ARTIFACT_NAME}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid artifact_name: ${ARTIFACT_NAME}"
+            exit 1
+          fi
+          if [[ ! -d "${ARTIFACT_DIR}" ]]; then
+            echo "::error::Build output directory not found: ${ARTIFACT_DIR}"
+            exit 1
+          fi
+
+          mkdir -p out-artifacts
+          ARCHIVE="out-artifacts/${ARTIFACT_NAME}.tar.gz"
+          CHECKSUM="out-artifacts/${ARTIFACT_NAME}.sha256"
+
+          tar -czf "${ARCHIVE}" -C "${ARTIFACT_DIR}" .
+          (cd out-artifacts && sha256sum "${ARTIFACT_NAME}.tar.gz" > "${ARTIFACT_NAME}.sha256")
+          cat "${CHECKSUM}"
+
+          echo "ARCHIVE_PATH=${WORKING_DIR}/${ARCHIVE}" >> "${GITHUB_ENV}"
+
+      - name: Attest build provenance
+        if: ${{ inputs.attest_provenance }}
+        # Pin to full 40-char commit SHA in production
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ env.ARCHIVE_PATH }}
+
+      - name: Upload build artifact and checksum
+        # Pin to full 40-char commit SHA in production
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: |
+            ${{ inputs.working_directory }}/out-artifacts/*.tar.gz
+            ${{ inputs.working_directory }}/out-artifacts/*.sha256
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error

@@ -1,0 +1,84 @@
+{
+  "extends": [
+    "@commitlint/config-conventional"
+  ],
+  "defaultIgnores": true,
+  "helpUrl": "https://www.conventionalcommits.org/en/v1.0.0/",
+  "rules": {
+    "type-enum": [
+      2,
+      "always",
+      [
+        "feat",
+        "fix",
+        "docs",
+        "style",
+        "refactor",
+        "perf",
+        "test",
+        "build",
+        "ci",
+        "chore",
+        "revert",
+        "security"
+      ]
+    ],
+    "type-empty": [
+      2,
+      "never"
+    ],
+    "type-case": [
+      2,
+      "always",
+      "lower-case"
+    ],
+    "scope-case": [
+      2,
+      "always",
+      "kebab-case"
+    ],
+    "subject-empty": [
+      2,
+      "never"
+    ],
+    "subject-case": [
+      2,
+      "never",
+      [
+        "sentence-case",
+        "start-case",
+        "pascal-case",
+        "upper-case"
+      ]
+    ],
+    "subject-full-stop": [
+      2,
+      "never",
+      "."
+    ],
+    "subject-max-length": [
+      2,
+      "always",
+      100
+    ],
+    "header-max-length": [
+      2,
+      "always",
+      120
+    ],
+    "body-max-line-length": [
+      1,
+      "always",
+      120
+    ],
+    "footer-max-line-length": [
+      1,
+      "always",
+      120
+    ],
+    "references-empty": [
+      0,
+      "never"
+    ]
+  }
+}

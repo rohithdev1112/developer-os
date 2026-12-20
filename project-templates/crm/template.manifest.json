@@ -1,0 +1,109 @@
+{
+  "id": "crm",
+  "name": "CRM Starter Pack",
+  "version": "1.0.0",
+  "module": "project-templates",
+  "category": "business-domain",
+  "stack": {
+    "frontend": ["nextjs", "react", "typescript", "tailwindcss"],
+    "backend": ["nodejs", "express"],
+    "database": ["postgresql"],
+    "cacheAndQueues": ["redis"],
+    "search": ["pg-trgm-or-meilisearch-or-opensearch"],
+    "validation": ["zod", "openapi-3.1"],
+    "testing": ["vitest-or-jest", "playwright", "real-postgres-integration"]
+  },
+  "tenancyModel": "multi-tenant-pool-with-rls-and-record-visibility-scopes",
+  "requiredEnvVars": [
+    "NODE_ENV",
+    "PORT",
+    "APP_BASE_URL",
+    "DATABASE_URL",
+    "DATABASE_READ_REPLICA_URL",
+    "REDIS_URL",
+    "SEARCH_ENGINE_URL",
+    "SEARCH_ENGINE_API_KEY",
+    "JWT_ISSUER",
+    "JWT_AUDIENCE",
+    "JWT_PRIVATE_KEY_REF",
+    "KMS_KEY_ID",
+    "GOOGLE_OAUTH_CLIENT_ID",
+    "GOOGLE_OAUTH_CLIENT_SECRET",
+    "MICROSOFT_OAUTH_CLIENT_ID",
+    "MICROSOFT_OAUTH_CLIENT_SECRET",
+    "OBJECT_STORAGE_BUCKET",
+    "SMTP_HOST",
+    "MAIL_SENDING_DOMAIN",
+    "OTEL_EXPORTER_OTLP_ENDPOINT"
+  ],
+  "standardsRefs": [
+    "AGENTS.md",
+    ".ai/standards/README.md",
+    ".ai/standards/folder-structure.md",
+    ".ai/standards/folder-structures/crm.md",
+    ".ai/standards/naming.md",
+    ".ai/standards/api-standards.md",
+    ".ai/standards/database-standards.md",
+    ".ai/standards/testing-standards.md",
+    ".ai/standards/git.md",
+    ".ai/standards/branching.md",
+    ".ai/standards/deployment-standards.md",
+    "stack-standards/domains/crm.md",
+    "stack-standards/database/postgresql.md"
+  ],
+  "moduleRefs": [
+    ".ai/domains/crm.md",
+    ".ai/database/multi-tenancy-rls.md",
+    ".ai/database/soft-delete.md",
+    ".ai/database/data-retention-gdpr.md",
+    ".ai/database/auditing.md",
+    ".ai/security/multi-tenant-isolation.md",
+    ".ai/security/authorization-rbac-abac.md",
+    ".ai/security/xss.md",
+    ".ai/ui-ux/crm-erp-dashboard-ux.md",
+    ".ai/ui-ux/data-tables-grids.md",
+    ".ai/ui-ux/accessibility-wcag.md"
+  ],
+  "aiContext": {
+    "standardsTemplate": "project-templates/crm/blueprint.md#7-ai-project-context-template",
+    "targetPath": ".ai/memory/project-standards.md",
+    "registryRef": ".ai/skills/registry.json",
+    "copyExternalSkills": false,
+    "keyInvariants": [
+      "tenant-and-record-visibility-scopes",
+      "atomic-lead-conversion",
+      "lossless-entity-merge-redirects",
+      "append-only-deal-stage-history",
+      "frozen-close-time-fx-snapshots",
+      "kms-encrypted-oauth-sync",
+      "gdpr-consent-and-suppression",
+      "csv-formula-neutralization",
+      "declarative-ast-automations"
+    ]
+  },
+  "skillsTags": ["crm", "dashboard", "design-system", "motion", "xlsx", "export", "workflow", "testing", "playwright"],
+  "ciWorkflows": [
+    ".github/workflows/ci-node.yml",
+    ".github/workflows/ci-nextjs.yml",
+    ".github/workflows/dependency-audit.yml",
+    ".github/workflows/security-scan.yml",
+    ".github/workflows/docker-build.yml",
+    ".github/workflows/pr-checks.yml"
+  ],
+  "dockerTemplates": [
+    "docker/node-api.Dockerfile",
+    "docker/nextjs.Dockerfile",
+    "docker/docker-compose.postgres.yml",
+    "docker/docker-compose.redis.yml",
+    "docker/docker-compose.nextjs.yml",
+    "docker/security-hardening.md"
+  ],
+  "checklists": [
+    "project-templates/crm/checklists.md",
+    "checklists/crm-erp-compliance.md",
+    "checklists/database-migration.md",
+    "checklists/accessibility-wcag.md",
+    "checklists/owasp-asvs.md",
+    "checklists/production-launch.md"
+  ]
+}

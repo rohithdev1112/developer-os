@@ -1,0 +1,124 @@
+# Enterprise Developer OS — Hardened Local Observability Stack
+# Services: OpenTelemetry Collector + Prometheus + Grafana
+# Supply GRAFANA_ADMIN_USER and GRAFANA_ADMIN_PASSWORD via a git-ignored `.env`.
+# Provide local config files at OTEL_CONFIG_PATH and PROMETHEUS_CONFIG_PATH before starting.
+name: developer-os-observability
+
+services:
+  otel-collector:
+    # Pin to immutable digest in production (otel/opentelemetry-collector-contrib:0.114.0@sha256:...)
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    command:
+      - "--config=/etc/otelcol-contrib/config.yaml"
+    volumes:
+      - "${OTEL_CONFIG_PATH:-./otel-collector-config.yaml}:/etc/otelcol-contrib/config.yaml:ro"
+    ports:
+      - "127.0.0.1:${OTEL_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${OTEL_HTTP_PORT:-4318}:4318"
+      - "127.0.0.1:${OTEL_HEALTH_PORT:-13133}:13133"
+    networks:
+      - observability_internal
+    # Scratch/distroless image has no shell/curl; validate config in-container.
+    # For external HTTP liveness probes, target http://127.0.0.1:13133/.
+    healthcheck:
+      test: ["CMD", "/otelcol-contrib", "validate", "--config=/etc/otelcol-contrib/config.yaml"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+
+  prometheus:
+    # Pin to immutable digest in production (prom/prometheus:v2.55.1@sha256:...)
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    user: "65534:65534"
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}"
+      - "--web.enable-lifecycle=false"
+    volumes:
+      - "${PROMETHEUS_CONFIG_PATH:-./prometheus.yml}:/etc/prometheus/prometheus.yml:ro"
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    networks:
+      - observability_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:9090/-/healthy || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+
+  grafana:
+    # Pin to immutable digest in production (grafana/grafana-oss:11.3.1@sha256:...)
+    image: grafana/grafana-oss:11.3.1
+    restart: unless-stopped
+    user: "472:472"
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:?set GRAFANA_ADMIN_USER in .env}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_SERVER_ROOT_URL: "${GRAFANA_ROOT_URL:-http://127.0.0.1:3001}"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks:
+      - observability_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 512M
+
+networks:
+  observability_internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  prometheus_data:
+  grafana_data:

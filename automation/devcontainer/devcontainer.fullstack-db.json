@@ -1,0 +1,86 @@
+{
+  "name": "Enterprise Developer OS — Fullstack (Node 22 + PostgreSQL 16 + Redis 7)",
+  "dockerComposeFile": "docker-compose.devcontainer.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "node",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22",
+      "pnpmInstallDiagnostics": false
+    }
+  },
+  "containerEnv": {
+    "NODE_ENV": "development",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+    "HUSKY": "1",
+    "POSTGRES_HOST": "postgres",
+    "POSTGRES_PORT": "5432",
+    "REDIS_HOST": "redis",
+    "REDIS_PORT": "6379"
+  },
+  "forwardPorts": [3000, 4000, 5173, 5432, 6379],
+  "portsAttributes": {
+    "3000": {
+      "label": "Web / Next.js",
+      "onAutoForward": "notify"
+    },
+    "4000": {
+      "label": "Node API",
+      "onAutoForward": "notify"
+    },
+    "5173": {
+      "label": "Vite Dev Server",
+      "onAutoForward": "notify"
+    },
+    "5432": {
+      "label": "PostgreSQL 16",
+      "onAutoForward": "silent"
+    },
+    "6379": {
+      "label": "Redis 7",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "corepack enable && node -v && (command -v pnpm >/dev/null 2>&1 || corepack prepare pnpm@9.15.4 --activate)",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "files.eol": "\n",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "typescript.tsdk": "node_modules/typescript/lib",
+        "eslint.validate": [
+          "javascript",
+          "javascriptreact",
+          "typescript",
+          "typescriptreact"
+        ]
+      },
+      "extensions": [
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "biomejs.biome",
+        "usernamehw.errorlens",
+        "eamodio.gitlens",
+        "github.vscode-github-actions",
+        "ms-azuretools.vscode-docker",
+        "davidanson.vscode-markdownlint",
+        "redhat.vscode-yaml",
+        "bradlc.vscode-tailwindcss",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg",
+        "cweijan.vscode-redis-client",
+        "humao.rest-client"
+      ]
+    }
+  }
+}

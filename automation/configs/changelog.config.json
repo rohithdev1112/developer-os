@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0",
+  "format": "keep-a-changelog-1.1.0",
+  "file": "CHANGELOG.md",
+  "unreleasedHeader": "## [Unreleased]",
+  "header": "# Changelog\n\nAll notable changes to this project will be documented in this file.\n\nThe format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).",
+  "breakingChangeSection": "Changed",
+  "breakingChangePrefix": "**BREAKING:** ",
+  "includeCommitHash": true,
+  "includeScope": true,
+  "includeAuthors": false,
+  "repositoryUrlPlaceholder": "https://github.com/YOUR_ORG/YOUR_REPO",
+  "compareUrlTemplate": "{{repositoryUrl}}/compare/{{previousTag}}...{{currentTag}}",
+  "tagUrlTemplate": "{{repositoryUrl}}/releases/tag/{{tag}}",
+  "releaseNoteOrder": [
+    "Security",
+    "Added",
+    "Changed",
+    "Deprecated",
+    "Removed",
+    "Fixed"
+  ],
+  "types": {
+    "feat": {
+      "section": "Added",
+      "hidden": false,
+      "description": "New user-facing or API capabilities"
+    },
+    "fix": {
+      "section": "Fixed",
+      "hidden": false,
+      "description": "Bug fixes and defect corrections"
+    },
+    "security": {
+      "section": "Security",
+      "hidden": false,
+      "description": "Vulnerability remediations and security hardening"
+    },
+    "perf": {
+      "section": "Changed",
+      "hidden": false,
+      "description": "Performance improvements"
+    },
+    "refactor": {
+      "section": "Changed",
+      "hidden": false,
+      "description": "Internal code restructuring with observable behavior preserved"
+    },
+    "revert": {
+      "section": "Removed",
+      "hidden": false,
+      "description": "Reverted commits or removed regressions"
+    },
+    "docs": {
+      "section": "Changed",
+      "hidden": true,
+      "description": "Documentation-only updates"
+    },
+    "style": {
+      "section": "Changed",
+      "hidden": true,
+      "description": "Formatting and whitespace changes"
+    },
+    "test": {
+      "section": "Changed",
+      "hidden": true,
+      "description": "Test additions and updates"
+    },
+    "build": {
+      "section": "Changed",
+      "hidden": true,
+      "description": "Build system or dependency updates"
+    },
+    "ci": {
+      "section": "Changed",
+      "hidden": true,
+      "description": "CI/CD workflow and pipeline updates"
+    },
+    "chore": {
+      "section": "Changed",
+      "hidden": true,
+      "description": "Repository maintenance tasks"
+    }
+  }
+}

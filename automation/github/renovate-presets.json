@@ -1,0 +1,128 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Reusable enterprise Renovate preset with supply-chain pinning, release-age quarantine, and security fast-tracking",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":dependencyDashboard",
+    "security:openssf-scorecard"
+  ],
+  "timezone": "UTC",
+  "schedule": [
+    "before 05:00 on monday"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "prHourlyLimit": 4,
+  "prConcurrentLimit": 10,
+  "rangeStrategy": "pin",
+  "pinDigests": true,
+  "minimumReleaseAge": "3 days",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "before 05:00 on the first day of the month"
+    ]
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": [
+      "security",
+      "deps:security",
+      "dependencies"
+    ],
+    "minimumReleaseAge": "0 days",
+    "automerge": false,
+    "schedule": [
+      "at any time"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Group minor and patch development dependencies without automerge",
+      "groupName": "minor and patch dev dependencies",
+      "matchDepTypes": [
+        "devDependencies",
+        "require-dev"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Pin GitHub Actions to immutable 40-char commit SHAs",
+      "groupName": "github actions",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "pinDigests": true,
+      "labels": [
+        "dependencies",
+        "stack:infra",
+        "security"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Pin Docker base images to immutable SHA-256 digests",
+      "groupName": "docker base images",
+      "matchManagers": [
+        "dockerfile",
+        "docker-compose"
+      ],
+      "pinDigests": true,
+      "labels": [
+        "dependencies",
+        "stack:infra",
+        "security"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Require manual review for all major version upgrades",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "labels": [
+        "dependencies",
+        "deps:major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Fast-track security-related packages immediately while requiring manual approval",
+      "matchDatasources": [
+        "npm",
+        "packagist",
+        "docker",
+        "terraform-module"
+      ],
+      "matchUpdateTypes": [
+        "patch",
+        "minor"
+      ],
+      "matchPackageNames": [
+        "/^helmet$/",
+        "/^cors$/",
+        "/^dompurify$/",
+        "/^argon2$/",
+        "/^jose$/",
+        "/^jsonwebtoken$/",
+        "/^openssl/"
+      ],
+      "minimumReleaseAge": "0 days",
+      "schedule": [
+        "at any time"
+      ],
+      "automerge": false,
+      "labels": [
+        "security",
+        "deps:security",
+        "dependencies"
+      ]
+    }
+  ]
+}

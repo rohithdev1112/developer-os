@@ -1,0 +1,141 @@
+name: Reusable Test Matrix
+
+on:
+  workflow_call:
+    inputs:
+      node_versions:
+        description: "JSON array of Node.js versions to test"
+        required: false
+        type: string
+        default: '["20", "22"]'
+      operating_systems:
+        description: "JSON array of GitHub-hosted runner OS labels"
+        required: false
+        type: string
+        default: '["ubuntu-latest"]'
+      working_directory:
+        description: "Directory containing package.json"
+        required: false
+        type: string
+        default: "."
+      install_command:
+        description: "Frozen lockfile install command"
+        required: false
+        type: string
+        default: "npm ci --ignore-scripts"
+      lint_command:
+        description: "Optional lint command"
+        required: false
+        type: string
+        default: "npm run lint --if-present"
+      typecheck_command:
+        description: "Optional typecheck command"
+        required: false
+        type: string
+        default: "npm run typecheck --if-present"
+      test_command:
+        description: "Test execution command"
+        required: false
+        type: string
+        default: "npm test"
+  workflow_dispatch:
+    inputs:
+      node_versions:
+        description: "JSON array of Node.js versions to test"
+        required: false
+        type: string
+        default: '["20", "22"]'
+      operating_systems:
+        description: "JSON array of GitHub-hosted runner OS labels"
+        required: false
+        type: string
+        default: '["ubuntu-latest"]'
+      working_directory:
+        description: "Directory containing package.json"
+        required: false
+        type: string
+        default: "."
+      test_command:
+        description: "Test execution command"
+        required: false
+        type: string
+        default: "npm test"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }} / ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.operating_systems) }}
+        node: ${{ fromJSON(inputs.node_versions) }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js ${{ matrix.node }}
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: "npm"
+          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+
+      - name: Install dependencies (frozen lockfile)
+        env:
+          INSTALL_CMD: ${{ inputs.install_command || 'npm ci --ignore-scripts' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r -a CMD_ARGS <<< "${INSTALL_CMD}"
+          "${CMD_ARGS[@]}"
+
+      - name: Run lint
+        env:
+          LINT_CMD: ${{ inputs.lint_command || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${LINT_CMD}" ]]; then
+            echo "Lint step skipped (no command configured)."
+            exit 0
+          fi
+          read -r -a CMD_ARGS <<< "${LINT_CMD}"
+          "${CMD_ARGS[@]}"
+
+      - name: Run typecheck
+        env:
+          TYPECHECK_CMD: ${{ inputs.typecheck_command || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${TYPECHECK_CMD}" ]]; then
+            echo "Typecheck step skipped (no command configured)."
+            exit 0
+          fi
+          read -r -a CMD_ARGS <<< "${TYPECHECK_CMD}"
+          "${CMD_ARGS[@]}"
+
+      - name: Run test suite
+        env:
+          TEST_CMD: ${{ inputs.test_command }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r -a CMD_ARGS <<< "${TEST_CMD}"
+          "${CMD_ARGS[@]}"

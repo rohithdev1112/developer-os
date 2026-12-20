@@ -1,0 +1,210 @@
+name: Version Bump
+
+on:
+  workflow_call:
+    inputs:
+      bump:
+        description: "Bump level: patch, minor, major, or prerelease"
+        required: true
+        type: string
+      prerelease_id:
+        description: "Prerelease identifier when bump is prerelease (e.g., rc, beta)"
+        required: false
+        type: string
+        default: "rc"
+      dry_run:
+        description: "Only compute and report next version without creating a PR"
+        required: false
+        type: boolean
+        default: true
+      base_branch:
+        description: "Target base branch for version bump PR"
+        required: false
+        type: string
+        default: "main"
+    outputs:
+      next_version:
+        description: "Computed next SemVer version without leading v"
+        value: ${{ jobs.bump.outputs.next_version }}
+      next_tag:
+        description: "Computed next SemVer tag with leading v"
+        value: ${{ jobs.bump.outputs.next_tag }}
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Bump level: patch, minor, major, or prerelease"
+        required: true
+        type: string
+        default: "patch"
+      prerelease_id:
+        description: "Prerelease identifier when bump is prerelease (e.g., rc, beta)"
+        required: false
+        type: string
+        default: "rc"
+      dry_run:
+        description: "Only compute and report next version without creating a PR"
+        required: false
+        type: boolean
+        default: true
+      base_branch:
+        description: "Target base branch for version bump PR"
+        required: false
+        type: string
+        default: "main"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Compute Next SemVer Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      next_version: ${{ steps.semver.outputs.next_version }}
+      next_tag: ${{ steps.semver.outputs.next_tag }}
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Calculate next SemVer version
+        id: semver
+        env:
+          BUMP_LEVEL: ${{ inputs.bump }}
+          PRERELEASE_ID: ${{ inputs.prerelease_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+
+            const bump = (process.env.BUMP_LEVEL || "").trim();
+            const preId = (process.env.PRERELEASE_ID || "rc").trim();
+            if (!["patch", "minor", "major", "prerelease"].includes(bump)) {
+              console.error("Invalid bump level: " + bump);
+              process.exit(1);
+            }
+            if (!/^[A-Za-z0-9-]+$/.test(preId)) {
+              console.error("Invalid prerelease_id: " + preId);
+              process.exit(1);
+            }
+
+            let raw = "0.0.0";
+            if (fs.existsSync("package.json")) {
+              const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+              if (typeof pkg.version === "string" && pkg.version.trim()) {
+                raw = pkg.version.trim();
+              }
+            } else {
+              try {
+                const tag = execFileSync("git", ["describe", "--tags", "--abbrev=0"], { encoding: "utf8" }).trim();
+                raw = tag.replace(/^v/, "");
+              } catch {
+                raw = "0.0.0";
+              }
+            }
+
+            const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+)(?:\.(\d+))?)?$/.exec(raw);
+            if (!m) {
+              console.error("Current version is not valid SemVer: " + raw);
+              process.exit(1);
+            }
+            let major = Number(m[1]);
+            let minor = Number(m[2]);
+            let patch = Number(m[3]);
+            const curPreId = m[4];
+            const curPreNum = m[5] !== undefined ? Number(m[5]) : -1;
+
+            let next;
+            if (bump === "major") {
+              next = `${major + 1}.0.0`;
+            } else if (bump === "minor") {
+              next = `${major}.${minor + 1}.0`;
+            } else if (bump === "patch") {
+              next = `${major}.${minor}.${patch + 1}`;
+            } else if (curPreId === preId && curPreNum >= 0) {
+              next = `${major}.${minor}.${patch}-${preId}.${curPreNum + 1}`;
+            } else {
+              next = `${major}.${minor}.${patch + 1}-${preId}.0`;
+            }
+
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `next_version=${next}\nnext_tag=v${next}\n`);
+            console.log(`Current: ${raw} -> Next: ${next} (tag: v${next})`);
+          '
+
+  open-bump-pr:
+    name: Open Version Bump Pull Request
+    needs: bump
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base_branch }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Update package.json version and open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ inputs.base_branch }}
+          NEXT_VERSION: ${{ needs.bump.outputs.next_version }}
+          NEXT_TAG: ${{ needs.bump.outputs.next_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH_NAME="chore/release-${NEXT_TAG}"
+
+          if [[ -f package.json ]]; then
+            node -e '
+              const fs = require("node:fs");
+              const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+              pkg.version = process.env.NEXT_VERSION;
+              fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n", "utf8");
+            '
+          else
+            echo "::error::package.json not found; refusing to open an empty version bump PR."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH_NAME}"
+          git add package.json
+          git commit -m "chore(release): bump version to ${NEXT_TAG}"
+
+          # Explicit token header used only for this single push since persist-credentials is false
+          AUTH_HEADER="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w 0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_HEADER}" push --force-with-lease origin "${BRANCH_NAME}"
+
+          gh pr create \
+            --base "${BASE_BRANCH}" \
+            --head "${BRANCH_NAME}" \
+            --title "chore(release): bump version to ${NEXT_TAG}" \
+            --body "Automated SemVer bump to \`${NEXT_TAG}\`. Review and merge to trigger release tagging."

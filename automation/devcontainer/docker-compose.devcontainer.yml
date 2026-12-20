@@ -1,0 +1,138 @@
+# Enterprise Developer OS — Hardened Dev Container Compose Override
+# Pair with: devcontainer.fullstack-db.json
+# Local dev only. Supply required values via a git-ignored `.env`:
+#   POSTGRES_PASSWORD=CHANGE_ME_DEV_ONLY
+#   REDIS_PASSWORD=CHANGE_ME_DEV_ONLY
+name: developer-os-devcontainer
+
+services:
+  app:
+    # Pin to immutable digest in regulated environments
+    image: mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
+    user: node
+    command: ["sleep", "infinity"]
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    volumes:
+      - ..:/workspace:cached
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - devcontainer_edge
+      - devcontainer_internal
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+
+  postgres:
+    # Pin to immutable digest in production (postgres:16-alpine@sha256:...)
+    image: postgres:16-alpine
+    restart: unless-stopped
+    shm_size: "128m"
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    cap_add:
+      - "CHOWN"
+      - "DAC_OVERRIDE"
+      - "FOWNER"
+      - "SETGID"
+      - "SETUID"
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-app_dev}"
+      POSTGRES_USER: "${POSTGRES_USER:-app_dev}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (use CHANGE_ME_DEV_ONLY for local dev only)}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256 --encoding=UTF8"
+    command:
+      - "postgres"
+      - "-c"
+      - "password_encryption=scram-sha-256"
+      - "-c"
+      - "max_connections=50"
+      - "-c"
+      - "shared_buffers=128MB"
+    volumes:
+      - devcontainer_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - devcontainer_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"${POSTGRES_USER:-app_dev}\" -d \"${POSTGRES_DB:-app_dev}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+
+  redis:
+    # Pin to immutable digest in production (redis:7-alpine@sha256:...)
+    image: redis:7-alpine
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    command:
+      - "redis-server"
+      - "--requirepass"
+      - "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env (use CHANGE_ME_DEV_ONLY for local dev only)}"
+      - "--appendonly"
+      - "yes"
+      - "--maxmemory"
+      - "128mb"
+      - "--maxmemory-policy"
+      - "allkeys-lru"
+      - "--rename-command"
+      - "FLUSHALL"
+      - ""
+      - "--rename-command"
+      - "FLUSHDB"
+      - ""
+      - "--rename-command"
+      - "CONFIG"
+      - ""
+      - "--rename-command"
+      - "DEBUG"
+      - ""
+    volumes:
+      - devcontainer_redis_data:/data
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    networks:
+      - devcontainer_internal
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+networks:
+  devcontainer_edge:
+    driver: bridge
+  devcontainer_internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  devcontainer_postgres_data:
+  devcontainer_redis_data:

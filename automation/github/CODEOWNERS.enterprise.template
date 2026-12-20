@@ -1,0 +1,77 @@
+# Enterprise Multi-Team CODEOWNERS Template
+# Copy to .github/CODEOWNERS and replace `@org/*` handles with real GitHub team slugs.
+# Rules are evaluated top-to-bottom; the last matching pattern wins.
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default fallback owner
+*                                        @org/platform-maintainers
+
+# Governance & Security Boundaries
+/AGENTS.md                               @org/platform-maintainers @org/security-team
+/SECURITY.md                             @org/security-team
+/.gitleaks.toml                          @org/security-team
+/.ai/security/                           @org/security-team
+/.ai/rules/security.md                   @org/security-team
+/mcp/                                    @org/security-team @org/platform-maintainers
+/src/auth/                               @org/security-team @org/backend-team
+/src/security/                           @org/security-team
+/policies/                               @org/security-team @org/compliance-team
+
+# Infrastructure, CI/CD & Supply Chain
+/.github/                                @org/platform-infra @org/security-team
+/.github/workflows/                      @org/platform-infra @org/security-team
+/automation/github/workflows/            @org/platform-infra @org/security-team
+/docker/                                 @org/platform-infra @org/security-team
+/infra/                                  @org/platform-infra @org/security-team
+/terraform/                              @org/platform-infra @org/security-team
+/k8s/                                    @org/platform-infra
+/helm/                                   @org/platform-infra
+/renovate.json                           @org/platform-infra @org/security-team
+/.github/dependabot.yml                  @org/platform-infra @org/security-team
+/scripts/                                @org/platform-infra
+
+# Database, Schemas & Migrations
+/database/                               @org/database-team
+/db/migrations/                          @org/database-team @org/sre-team
+/prisma/migrations/                      @org/database-team @org/sre-team
+/drizzle/                                @org/database-team @org/sre-team
+/sql/                                    @org/database-team
+/.ai/database/                           @org/database-team
+
+# Billing, Payments & Double-Entry Ledger
+/src/billing/                            @org/billing-team @org/security-team
+/src/ledger/                             @org/billing-team @org/finance-engineering
+/src/payments/                           @org/billing-team @org/security-team
+/services/billing/                       @org/billing-team @org/security-team
+/.ai/domains/billing.md                  @org/billing-team @org/security-team
+
+# Frontend, Design System & 3D
+/apps/web/                               @org/frontend-team
+/packages/ui/                            @org/frontend-team @org/design-system
+/src/components/                         @org/frontend-team
+/src/design-system/                      @org/design-system
+/.ai/frontend/                           @org/frontend-team
+/.ai/ui-ux/                              @org/frontend-team @org/design-system
+/.ai/three-d/                            @org/frontend-team
+
+# Mobile (React Native — Expo / CLI)
+/apps/mobile/                            @org/mobile-team
+/ios/                                    @org/mobile-team
+/android/                                @org/mobile-team
+/app.json                                @org/mobile-team
+/eas.json                                @org/mobile-team @org/platform-infra
+/.ai/react-native/                       @org/mobile-team
+
+# PHP & Laravel Services
+/services/php/                           @org/php-team
+/app/Http/                               @org/php-team
+/composer.json                           @org/php-team
+/composer.lock                           @org/php-team
+/.ai/php/                                @org/php-team
+
+# Documentation, Architecture & ADRs
+/docs/                                   @org/docs-team @org/platform-maintainers
+/docs/adr/                               @org/architecture-board
+/architecture/                           @org/architecture-board
+/CHANGELOG.md                            @org/release-managers
+/CONTRIBUTING.md                         @org/platform-maintainers

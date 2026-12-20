@@ -1,0 +1,161 @@
+name: Changelog & Release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Target SemVer tag to release (e.g., v1.2.0)"
+        required: true
+        type: string
+      draft:
+        description: "Create or update release as draft"
+        required: false
+        type: boolean
+        default: true
+      prerelease:
+        description: "Mark release as prerelease (auto-detected if tag contains '-')"
+        required: false
+        type: boolean
+        default: false
+      release_template_path:
+        description: "Optional path to release template markdown file"
+        required: false
+        type: string
+        default: "automation/github/release-template.md"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Target SemVer tag to release (e.g., v1.2.0)"
+        required: true
+        type: string
+      draft:
+        description: "Create or update release as draft"
+        required: false
+        type: boolean
+        default: true
+      prerelease:
+        description: "Mark release as prerelease"
+        required: false
+        type: boolean
+        default: false
+      release_template_path:
+        description: "Optional path to release template markdown file"
+        required: false
+        type: string
+        default: "automation/github/release-template.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  changelog-release:
+    name: Generate Changelog & Publish Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release tag and generate changelog notes
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          TEMPLATE_PATH: ${{ inputs.release_template_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${INPUT_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid SemVer tag: ${INPUT_TAG}. Expected vMAJOR.MINOR.PATCH[-prerelease]."
+            exit 1
+          fi
+
+          if ! git rev-parse --verify "refs/tags/${INPUT_TAG}" >/dev/null 2>&1; then
+            echo "::error::Tag ${INPUT_TAG} does not exist in repository."
+            exit 1
+          fi
+
+          PREV_TAG="$(git describe --tags --abbrev=0 "${INPUT_TAG}^" 2>/dev/null || true)"
+          if [[ -n "${PREV_TAG}" ]]; then
+            COMMIT_RANGE="${PREV_TAG}..${INPUT_TAG}"
+          else
+            COMMIT_RANGE="${INPUT_TAG}"
+          fi
+
+          IS_PRERELEASE="${INPUT_PRERELEASE}"
+          if [[ "${INPUT_TAG}" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          mkdir -p dist-release
+          NOTES_FILE="dist-release/release-notes.md"
+
+          {
+            echo "## Release ${INPUT_TAG}"
+            echo ""
+            if [[ -n "${PREV_TAG}" ]]; then
+              echo "- **Previous Tag:** \`${PREV_TAG}\`"
+              echo "- **Commit Range:** \`${PREV_TAG}...${INPUT_TAG}\`"
+            else
+              echo "- **Initial Release:** \`${INPUT_TAG}\`"
+            fi
+            echo ""
+            echo "### Changes"
+            echo ""
+            git log --no-merges --pretty=format:"- %s (%h)" "${COMMIT_RANGE}"
+            echo ""
+            if [[ -f "${TEMPLATE_PATH}" ]]; then
+              echo ""
+              echo "---"
+              echo ""
+              cat "${TEMPLATE_PATH}"
+            fi
+          } > "${NOTES_FILE}"
+
+          echo "VALIDATED_TAG=${INPUT_TAG}" >> "${GITHUB_ENV}"
+          echo "IS_PRERELEASE=${IS_PRERELEASE}" >> "${GITHUB_ENV}"
+          echo "NOTES_FILE=${NOTES_FILE}" >> "${GITHUB_ENV}"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_DRAFT: ${{ inputs.draft }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          FLAGS=()
+          if [[ "${INPUT_DRAFT}" == "true" ]]; then
+            FLAGS+=(--draft)
+          fi
+          if [[ "${IS_PRERELEASE}" == "true" ]]; then
+            FLAGS+=(--prerelease)
+          fi
+
+          if gh release view "${VALIDATED_TAG}" >/dev/null 2>&1; then
+            gh release edit "${VALIDATED_TAG}" \
+              --title "${VALIDATED_TAG}" \
+              --notes-file "${NOTES_FILE}" \
+              "${FLAGS[@]}"
+          else
+            gh release create "${VALIDATED_TAG}" \
+              --title "${VALIDATED_TAG}" \
+              --notes-file "${NOTES_FILE}" \
+              "${FLAGS[@]}"
+          fi
+
+      - name: Upload generated release notes artifact
+        # Pin to full 40-char commit SHA in production
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes-${{ env.VALIDATED_TAG }}
+          path: dist-release/release-notes.md
+          retention-days: 30

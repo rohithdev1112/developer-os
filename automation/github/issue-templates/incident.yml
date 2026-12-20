@@ -1,0 +1,86 @@
+name: Incident Report
+description: Track a production outage, degradation, data integrity issue, or operational incident.
+title: "incident(sevX): "
+labels: ["workflow:triage", "priority:p0"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For **active P0/P1 incidents**, page the on-call lead immediately using your incident response channel.
+        Do **not** paste secrets, credentials, access tokens, or unredacted customer PII below.
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Incident Severity
+      options:
+        - SEV-1 (Critical) — Full outage, data loss, or active security impact
+        - SEV-2 (High) — Major feature unavailable or severe SLA breach
+        - SEV-3 (Medium) — Partial degradation with workaround available
+        - SEV-4 (Low) — Minor anomaly or non-urgent operational defect
+    validations:
+      required: true
+
+  - type: input
+    id: incident-commander
+    attributes:
+      label: Incident Commander & On-Call Team
+      placeholder: e.g., @handle / @org/sre-team
+    validations:
+      required: true
+
+  - type: input
+    id: affected-services
+    attributes:
+      label: Affected Service(s) / Environment / Version
+      placeholder: e.g., billing-api (prod, v2.14.1)
+    validations:
+      required: true
+
+  - type: textarea
+    id: customer-impact
+    attributes:
+      label: User / Tenant Impact
+      description: Quantify affected tenants, error rates, latency, or business impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Timeline (UTC)
+      placeholder: |
+        - YYYY-MM-DD HH:MM — Change deployed / trigger event
+        - YYYY-MM-DD HH:MM — Alert fired / detected
+        - YYYY-MM-DD HH:MM — Mitigation applied
+        - YYYY-MM-DD HH:MM — Service recovered
+    validations:
+      required: true
+
+  - type: textarea
+    id: root-cause
+    attributes:
+      label: Root Cause & Contributing Factors
+      description: Capture confirmed root cause or mark as "Under investigation".
+    validations:
+      required: true
+
+  - type: textarea
+    id: mitigation
+    attributes:
+      label: Immediate Mitigation & Preventive Actions
+      placeholder: |
+        - Mitigation:
+        - Follow-up action items (owner + due date):
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Compliance & Hygiene Checks
+      options:
+        - label: Secrets, tokens, and customer PII have been redacted from all logs and screenshots.
+          required: true
+        - label: Post-mortem review scheduled (within 48h for SEV-1/SEV-2).
+          required: false

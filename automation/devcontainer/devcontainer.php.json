@@ -1,0 +1,93 @@
+{
+  "name": "Enterprise Developer OS — PHP 8.3+ (Composer + Xdebug + DB Clients)",
+  "image": "mcr.microsoft.com/devcontainers/php:1-8.3-bookworm",
+  "remoteUser": "vscode",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "containerEnv": {
+    "APP_ENV": "local",
+    "COMPOSER_ALLOW_SUPERUSER": "0",
+    "XDEBUG_MODE": "debug,develop",
+    "XDEBUG_CONFIG": "client_host=127.0.0.1 client_port=9003 start_with_request=trigger"
+  },
+  "runArgs": [
+    "--security-opt=no-new-privileges:true",
+    "--cap-drop=ALL"
+  ],
+  "forwardPorts": [8000, 8080, 9003, 5432, 3306, 6379],
+  "portsAttributes": {
+    "8000": {
+      "label": "PHP Built-in / Artisan Serve",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "Nginx / Reverse Proxy",
+      "onAutoForward": "notify"
+    },
+    "9003": {
+      "label": "Xdebug 3",
+      "onAutoForward": "ignore"
+    },
+    "5432": {
+      "label": "PostgreSQL",
+      "onAutoForward": "silent"
+    },
+    "3306": {
+      "label": "MySQL",
+      "onAutoForward": "silent"
+    },
+    "6379": {
+      "label": "Redis",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "php -v && composer --version && php -m | grep -i xdebug || true",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "editor.formatOnSave": true,
+        "files.eol": "\n",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "php.validate.executablePath": "/usr/local/bin/php",
+        "php.suggest.basic": false,
+        "intelephense.environment.phpVersion": "8.3.0",
+        "intelephense.telemetry.enabled": false,
+        "[php]": {
+          "editor.defaultFormatter": "bmewburn.vscode-intelephense-client",
+          "editor.tabSize": 4
+        }
+      },
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        "neilbrayfield.php-docblocker",
+        "open-southeners.laravel-pint",
+        "onecentlin.laravel-blade",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg",
+        "mtxr.sqltools-driver-mysql",
+        "cweijan.vscode-redis-client",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "usernamehw.errorlens",
+        "eamodio.gitlens",
+        "github.vscode-github-actions",
+        "ms-azuretools.vscode-docker",
+        "davidanson.vscode-markdownlint",
+        "redhat.vscode-yaml",
+        "humao.rest-client"
+      ]
+    }
+  }
+}

@@ -1,0 +1,162 @@
+name: Sync Repository Labels
+
+on:
+  workflow_call:
+    inputs:
+      labels_file:
+        description: "Path to canonical labels JSON file"
+        required: false
+        type: string
+        default: "automation/github/labels.json"
+      dry_run:
+        description: "Preview label changes without mutating GitHub labels"
+        required: false
+        type: boolean
+        default: true
+      delete_unmanaged:
+        description: "Delete repository labels not present in labels_file"
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      labels_file:
+        description: "Path to canonical labels JSON file"
+        required: false
+        type: string
+        default: "automation/github/labels.json"
+      dry_run:
+        description: "Preview label changes without mutating GitHub labels"
+        required: false
+        type: boolean
+        default: true
+      delete_unmanaged:
+        description: "Delete repository labels not present in labels_file"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync-labels:
+    name: Synchronize GitHub Labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate and synchronize labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LABELS_FILE: ${{ inputs.labels_file }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          DELETE_UNMANAGED: ${{ inputs.delete_unmanaged }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+
+            const labelsFile = process.env.LABELS_FILE;
+            const repo = process.env.REPO;
+            const dryRun = process.env.DRY_RUN === "true";
+            const deleteUnmanaged = process.env.DELETE_UNMANAGED === "true";
+
+            if (!fs.existsSync(labelsFile)) {
+              console.error(`Labels file not found: ${labelsFile}`);
+              process.exit(1);
+            }
+
+            const desired = JSON.parse(fs.readFileSync(labelsFile, "utf8"));
+            if (!Array.isArray(desired)) {
+              console.error("labels JSON must be an array");
+              process.exit(1);
+            }
+
+            for (const item of desired) {
+              if (!item || typeof item.name !== "string" || !item.name.trim()) {
+                console.error("Every label must have a non-empty string name");
+                process.exit(1);
+              }
+              if (typeof item.color !== "string" || !/^[0-9a-fA-F]{6}$/.test(item.color)) {
+                console.error(`Invalid 6-hex color for label "${item.name}": ${item.color}`);
+                process.exit(1);
+              }
+            }
+
+            const existingRaw = execFileSync(
+              "gh",
+              ["api", "--paginate", `/repos/${repo}/labels?per_page=100`],
+              { encoding: "utf8" }
+            );
+            const existing = JSON.parse(existingRaw);
+            const existingMap = new Map(existing.map((l) => [l.name.toLowerCase(), l]));
+            const desiredKeys = new Set(desired.map((l) => l.name.toLowerCase()));
+
+            for (const label of desired) {
+              const key = label.name.toLowerCase();
+              const color = label.color.toLowerCase();
+              const description = typeof label.description === "string" ? label.description : "";
+              const cur = existingMap.get(key);
+
+              if (!cur) {
+                console.log(`${dryRun ? "[DRY-RUN] " : ""}CREATE ${label.name} (#${color})`);
+                if (!dryRun) {
+                  execFileSync("gh", [
+                    "api", "--method", "POST", `/repos/${repo}/labels`,
+                    "-f", `name=${label.name}`,
+                    "-f", `color=${color}`,
+                    "-f", `description=${description}`
+                  ], { stdio: "inherit" });
+                }
+              } else if (
+                cur.color.toLowerCase() !== color ||
+                (cur.description || "") !== description ||
+                cur.name !== label.name
+              ) {
+                console.log(`${dryRun ? "[DRY-RUN] " : ""}UPDATE ${cur.name} -> ${label.name} (#${color})`);
+                if (!dryRun) {
+                  execFileSync("gh", [
+                    "api", "--method", "PATCH", `/repos/${repo}/labels/${encodeURIComponent(cur.name)}`,
+                    "-f", `new_name=${label.name}`,
+                    "-f", `color=${color}`,
+                    "-f", `description=${description}`
+                  ], { stdio: "inherit" });
+                }
+              }
+            }
+
+            if (deleteUnmanaged) {
+              for (const cur of existing) {
+                if (!desiredKeys.has(cur.name.toLowerCase())) {
+                  console.log(`${dryRun ? "[DRY-RUN] " : ""}DELETE ${cur.name}`);
+                  if (!dryRun) {
+                    execFileSync("gh", [
+                      "api", "--method", "DELETE", `/repos/${repo}/labels/${encodeURIComponent(cur.name)}`
+                    ], { stdio: "inherit" });
+                  }
+                }
+              }
+            }
+          '

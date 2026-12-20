@@ -1,0 +1,107 @@
+{
+  "id": "billing-software",
+  "name": "Billing Software Starter Pack",
+  "version": "1.0.0",
+  "module": "project-templates",
+  "category": "business-domain",
+  "stack": {
+    "frontend": ["nextjs", "react", "typescript", "tailwindcss"],
+    "backend": ["nodejs", "express"],
+    "database": ["postgresql"],
+    "cacheAndQueues": ["redis"],
+    "storage": ["s3-compatible-worm-object-lock"],
+    "validation": ["zod", "openapi-3.1"],
+    "testing": ["vitest-or-jest", "property-based-testing", "playwright", "real-postgres-integration"]
+  },
+  "tenancyModel": "multi-tenant-pool-with-rls-and-billing-admin-authz",
+  "requiredEnvVars": [
+    "NODE_ENV",
+    "PORT",
+    "APP_BASE_URL",
+    "DATABASE_URL",
+    "DATABASE_READ_REPLICA_URL",
+    "REDIS_URL",
+    "JWT_ISSUER",
+    "JWT_AUDIENCE",
+    "JWT_PRIVATE_KEY_REF",
+    "KMS_KEY_ID",
+    "PAYMENT_GATEWAY_PROVIDER",
+    "PAYMENT_GATEWAY_SECRET_KEY",
+    "PAYMENT_GATEWAY_WEBHOOK_SECRET",
+    "WEBHOOK_MAX_SKEW_SECONDS",
+    "TAX_PROVIDER_API_KEY",
+    "WORM_ARCHIVE_BUCKET",
+    "WORM_RETENTION_DAYS",
+    "DUNNING_RETRY_SCHEDULE_DAYS",
+    "RECONCILIATION_ALERT_WEBHOOK_URL",
+    "OTEL_EXPORTER_OTLP_ENDPOINT"
+  ],
+  "standardsRefs": [
+    "AGENTS.md",
+    ".ai/standards/README.md",
+    ".ai/standards/folder-structure.md",
+    ".ai/standards/folder-structures/billing.md",
+    ".ai/standards/naming.md",
+    ".ai/standards/api-standards.md",
+    ".ai/standards/database-standards.md",
+    ".ai/standards/testing-standards.md",
+    ".ai/standards/git.md",
+    ".ai/standards/branching.md",
+    ".ai/standards/deployment-standards.md",
+    "stack-standards/domains/billing.md",
+    "stack-standards/database/postgresql.md"
+  ],
+  "moduleRefs": [
+    ".ai/domains/billing.md",
+    ".ai/database/double-entry-ledger.md",
+    ".ai/database/multi-tenancy-rls.md",
+    ".ai/database/transactions.md",
+    ".ai/backend/payments.md",
+    ".ai/backend/webhooks.md",
+    ".ai/backend/idempotency.md",
+    ".ai/security/payment-pci.md",
+    ".ai/security/webhook-security.md",
+    ".ai/ui-ux/billing-invoice-ux.md"
+  ],
+  "aiContext": {
+    "standardsTemplate": "project-templates/billing-software/blueprint.md#7-ai-project-context-template",
+    "targetPath": ".ai/memory/project-standards.md",
+    "registryRef": ".ai/skills/registry.json",
+    "copyExternalSkills": false,
+    "keyInvariants": [
+      "double-entry-deferred-balance-trigger",
+      "bigint-minor-units-zero-floats",
+      "gapless-fiscal-invoice-numbering",
+      "issuance-time-immutable-snapshots",
+      "hmac-webhook-replay-defense",
+      "pci-saq-a-tokenized-only",
+      "server-side-checkout-authority",
+      "dunning-grace-period"
+    ]
+  },
+  "skillsTags": ["billing", "pdf", "xlsx", "export", "reports", "workflow", "testing", "playwright"],
+  "ciWorkflows": [
+    ".github/workflows/ci-node.yml",
+    ".github/workflows/ci-nextjs.yml",
+    ".github/workflows/dependency-audit.yml",
+    ".github/workflows/security-scan.yml",
+    ".github/workflows/docker-build.yml",
+    ".github/workflows/pr-checks.yml"
+  ],
+  "dockerTemplates": [
+    "docker/node-api.Dockerfile",
+    "docker/nextjs.Dockerfile",
+    "docker/docker-compose.postgres.yml",
+    "docker/docker-compose.redis.yml",
+    "docker/docker-compose.nextjs.yml",
+    "docker/security-hardening.md"
+  ],
+  "checklists": [
+    "project-templates/billing-software/checklists.md",
+    "checklists/billing-pci-tax.md",
+    "checklists/database-migration.md",
+    "checklists/owasp-asvs.md",
+    "checklists/disaster-recovery.md",
+    "checklists/production-launch.md"
+  ]
+}

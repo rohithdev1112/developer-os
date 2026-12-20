@@ -1,0 +1,108 @@
+{
+  "id": "admin-crm",
+  "name": "Admin CRM Starter Pack",
+  "version": "1.0.0",
+  "module": "project-templates",
+  "category": "business-domain",
+  "stack": {
+    "frontend": ["nextjs", "react", "typescript", "tailwindcss"],
+    "backend": ["nodejs", "express"],
+    "database": ["postgresql-read-replica-and-worm-audit"],
+    "cacheAndQueues": ["redis"],
+    "security": ["mtls", "ip-allowlist", "workforce-sso", "webauthn-fido2", "siem-forwarding"],
+    "validation": ["zod", "openapi-3.1"],
+    "testing": ["vitest-or-jest", "playwright", "security-gate-suite"]
+  },
+  "tenancyModel": "isolated-internal-control-plane-cross-tenant-audited",
+  "requiredEnvVars": [
+    "NODE_ENV",
+    "PORT",
+    "ADMIN_BASE_URL",
+    "DATABASE_URL",
+    "TENANT_READ_REPLICA_URL",
+    "AUDIT_WORM_DATABASE_URL",
+    "REDIS_URL",
+    "IP_ALLOWLIST_CIDRS",
+    "MTLS_CA_CERT_REF",
+    "REQUIRE_ZERO_TRUST_ASSERTION",
+    "WORKFORCE_SSO_ISSUER_URL",
+    "WORKFORCE_SSO_CLIENT_ID",
+    "WORKFORCE_SSO_CLIENT_SECRET",
+    "SESSION_ABSOLUTE_TTL_SECONDS",
+    "SESSION_IDLE_TTL_SECONDS",
+    "IMPERSONATION_MAX_TTL_SECONDS",
+    "IMPERSONATION_SIGNING_KEY_REF",
+    "BULK_OP_MAX_ROWS",
+    "EXPORT_BUCKET",
+    "EXPORT_SIGNED_URL_TTL_SECONDS",
+    "SIEM_INGEST_ENDPOINT",
+    "SIEM_INGEST_TOKEN"
+  ],
+  "standardsRefs": [
+    "AGENTS.md",
+    ".ai/standards/README.md",
+    ".ai/standards/folder-structure.md",
+    ".ai/standards/naming.md",
+    ".ai/standards/api-standards.md",
+    ".ai/standards/testing-standards.md",
+    ".ai/standards/git.md",
+    ".ai/standards/branching.md",
+    ".ai/standards/deployment-standards.md",
+    "stack-standards/domains/admin-crm.md",
+    "stack-standards/database/postgresql.md"
+  ],
+  "moduleRefs": [
+    ".ai/domains/saas-multi-tenant.md",
+    ".ai/security/authentication.md",
+    ".ai/security/authorization-rbac-abac.md",
+    ".ai/security/sessions.md",
+    ".ai/security/csrf.md",
+    ".ai/security/headers.md",
+    ".ai/security/logging.md",
+    ".ai/database/auditing.md",
+    ".ai/ui-ux/crm-erp-dashboard-ux.md",
+    ".ai/ui-ux/data-tables-grids.md"
+  ],
+  "aiContext": {
+    "standardsTemplate": "project-templates/admin-crm/blueprint.md#7-ai-project-context-template",
+    "targetPath": ".ai/memory/project-standards.md",
+    "registryRef": ".ai/skills/registry.json",
+    "copyExternalSkills": false,
+    "keyInvariants": [
+      "isolated-internal-control-plane",
+      "ip-allowlist-and-mtls-fail-closed",
+      "workforce-sso-and-webauthn-mfa",
+      "jit-least-privilege-super-rbac",
+      "maker-checker-dual-approval",
+      "break-glass-impersonation-dual-actor-audit",
+      "dry-run-bulk-operations-with-rollback",
+      "dlp-watermarked-csv-exports",
+      "masked-pii-default-reveal-on-reason",
+      "worm-audit-siem-streaming"
+    ]
+  },
+  "skillsTags": ["crm", "dashboard", "design-system", "xlsx", "export", "workflow", "testing", "playwright"],
+  "ciWorkflows": [
+    ".github/workflows/ci-node.yml",
+    ".github/workflows/ci-nextjs.yml",
+    ".github/workflows/dependency-audit.yml",
+    ".github/workflows/security-scan.yml",
+    ".github/workflows/docker-build.yml",
+    ".github/workflows/pr-checks.yml"
+  ],
+  "dockerTemplates": [
+    "docker/node-api.Dockerfile",
+    "docker/nextjs.Dockerfile",
+    "docker/nginx.conf",
+    "docker/docker-compose.postgres.yml",
+    "docker/docker-compose.redis.yml",
+    "docker/security-hardening.md"
+  ],
+  "checklists": [
+    "project-templates/admin-crm/checklists.md",
+    "checklists/security-audit.md",
+    "checklists/owasp-asvs.md",
+    "checklists/disaster-recovery.md",
+    "checklists/production-launch.md"
+  ]
+}

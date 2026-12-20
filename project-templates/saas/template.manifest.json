@@ -1,0 +1,106 @@
+{
+  "id": "saas",
+  "name": "SaaS Starter Pack",
+  "version": "1.0.0",
+  "module": "project-templates",
+  "category": "business-domain",
+  "stack": {
+    "frontend": ["nextjs", "react", "typescript", "tailwindcss"],
+    "backend": ["nodejs", "express"],
+    "database": ["postgresql"],
+    "cacheAndQueues": ["redis"],
+    "auth": ["oidc", "saml", "scim-2.0", "webauthn-mfa"],
+    "validation": ["zod", "openapi-3.1"],
+    "testing": ["vitest-or-jest", "playwright", "tenant-isolation-suite"]
+  },
+  "tenancyModel": "multi-tenant-pool-with-force-rls-and-silo-escape-hatch",
+  "requiredEnvVars": [
+    "NODE_ENV",
+    "PORT",
+    "APP_BASE_URL",
+    "APP_PRIMARY_DOMAIN",
+    "DATABASE_URL",
+    "DATABASE_READ_REPLICA_URL",
+    "REDIS_URL",
+    "JWT_ISSUER",
+    "JWT_AUDIENCE",
+    "JWT_PRIVATE_KEY_REF",
+    "JWT_ACCESS_TTL_SECONDS",
+    "KMS_KEY_ID",
+    "SSO_CALLBACK_BASE_URL",
+    "SCIM_BEARER_HASH_PEPPER",
+    "CUSTOM_DOMAIN_ACME_EMAIL",
+    "DNS_TXT_VERIFICATION_PREFIX",
+    "DEFAULT_DATA_REGION",
+    "OFFBOARDING_COOLING_WINDOW_DAYS",
+    "RATE_LIMIT_REQUESTS_PER_MINUTE",
+    "OTEL_EXPORTER_OTLP_ENDPOINT"
+  ],
+  "standardsRefs": [
+    "AGENTS.md",
+    ".ai/standards/README.md",
+    ".ai/standards/folder-structure.md",
+    ".ai/standards/naming.md",
+    ".ai/standards/api-standards.md",
+    ".ai/standards/database-standards.md",
+    ".ai/standards/testing-standards.md",
+    ".ai/standards/git.md",
+    ".ai/standards/branching.md",
+    ".ai/standards/deployment-standards.md",
+    "stack-standards/domains/saas.md",
+    "stack-standards/frontend/nextjs.md",
+    "stack-standards/database/postgresql.md"
+  ],
+  "moduleRefs": [
+    ".ai/domains/saas-multi-tenant.md",
+    ".ai/database/multi-tenancy-rls.md",
+    ".ai/database/connection-pooling.md",
+    ".ai/database/redis.md",
+    ".ai/security/multi-tenant-isolation.md",
+    ".ai/security/authentication.md",
+    ".ai/security/authorization-rbac-abac.md",
+    ".ai/security/jwt.md",
+    ".ai/security/sessions.md",
+    ".ai/security/rate-limiting.md"
+  ],
+  "aiContext": {
+    "standardsTemplate": "project-templates/saas/blueprint.md#7-ai-project-context-template",
+    "targetPath": ".ai/memory/project-standards.md",
+    "registryRef": ".ai/skills/registry.json",
+    "copyExternalSkills": false,
+    "keyInvariants": [
+      "decoupled-user-tenant-membership",
+      "force-rls-defense-in-depth",
+      "centralized-entitlements-atomic-quotas",
+      "last-owner-invariant",
+      "verified-domain-sso-and-scim-revocation",
+      "custom-domain-cookie-isolation",
+      "reserved-slug-blocklist",
+      "noisy-neighbor-controls"
+    ]
+  },
+  "skillsTags": ["ui", "frontend", "nextjs", "design-system", "motion", "workflow", "testing", "playwright"],
+  "ciWorkflows": [
+    ".github/workflows/ci-node.yml",
+    ".github/workflows/ci-nextjs.yml",
+    ".github/workflows/dependency-audit.yml",
+    ".github/workflows/security-scan.yml",
+    ".github/workflows/docker-build.yml",
+    ".github/workflows/pr-checks.yml"
+  ],
+  "dockerTemplates": [
+    "docker/node-api.Dockerfile",
+    "docker/nextjs.Dockerfile",
+    "docker/docker-compose.postgres.yml",
+    "docker/docker-compose.redis.yml",
+    "docker/docker-compose.nextjs.yml",
+    "docker/security-hardening.md"
+  ],
+  "checklists": [
+    "project-templates/saas/checklists.md",
+    "checklists/database-migration.md",
+    "checklists/owasp-asvs.md",
+    "checklists/disaster-recovery.md",
+    "checklists/production-launch.md"
+  ]
+}

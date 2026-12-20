@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1.7
+# Enterprise Developer OS — Hardened React Native CI/Build Tools Image
+# Provides: Node.js 22 LTS, Corepack/pnpm 9, Eclipse Temurin JDK 17, and CLI utilities.
+# Production/CI: pin base images to immutable digests (@sha256:<digest>).
+# Note: Layer Android SDK/NDK in a derived CI image so this tools image remains portable
+# and free of pre-accepted proprietary SDK licenses.
+
+# Stage 1: Supply pinned Eclipse Temurin JDK 17 runtime artifacts
+FROM eclipse-temurin:17-jdk-jammy AS jdk
+
+# Stage 2: Hardened non-root tools image on Debian Bookworm slim + Node 22 LTS
+FROM node:22-bookworm-slim AS runtime
+
+ARG PNPM_VERSION=9.15.4
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    JAVA_HOME="/opt/java/openjdk" \
+    PNPM_HOME="/pnpm" \
+    COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    PATH="/pnpm:/opt/java/openjdk/bin:${PATH}"
+
+COPY --from=jdk /opt/java/openjdk /opt/java/openjdk
+
+# hadolint ignore=DL3008
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    bash \
+    ca-certificates \
+    curl \
+    git \
+    jq \
+    make \
+    openssh-client \
+    python3 \
+    tini \
+    unzip \
+    zip \
+  && rm -rf /var/lib/apt/lists/*
+
+# Enable Corepack and activate pinned pnpm version
+RUN corepack enable && corepack prepare "pnpm@${PNPM_VERSION}" --activate
+
+# Prepare non-root owned workspace, package store, and build cache directories
+RUN mkdir -p /workspace /pnpm /home/node/.cache /home/node/.gradle /home/node/.npm \
+  && chown -R node:node /workspace /pnpm /home/node/.cache /home/node/.gradle /home/node/.npm
+
+USER node
+WORKDIR /workspace
+
+HEALTHCHECK --interval=60s --timeout=5s --start-period=5s --retries=3 \
+  CMD node --version >/dev/null && java -version >/dev/null 2>&1 || exit 1
+
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["bash"]

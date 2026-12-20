@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0",
+  "scheme": "semver-2.0.0",
+  "initialVersion": "0.1.0",
+  "tagPrefix": "v",
+  "tagPattern": "^v\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$",
+  "releaseBranches": [
+    "main"
+  ],
+  "prereleaseBranches": [
+    "develop",
+    "release/*"
+  ],
+  "prerelease": {
+    "enabled": true,
+    "identifiers": [
+      "alpha",
+      "beta",
+      "rc"
+    ],
+    "defaultIdentifier": "rc",
+    "startNumber": 1,
+    "promoteOnMain": true
+  },
+  "bumpRules": {
+    "breakingChangeTriggersMajor": true,
+    "majorKeywords": [
+      "BREAKING CHANGE",
+      "BREAKING-CHANGE"
+    ],
+    "preMajorZeroBehavior": {
+      "breakingChangesBumpMinor": true,
+      "featuresBumpPatch": false
+    },
+    "typeMap": {
+      "feat": "minor",
+      "fix": "patch",
+      "security": "patch",
+      "perf": "patch",
+      "revert": "patch",
+      "refactor": "none",
+      "docs": "none",
+      "style": "none",
+      "test": "none",
+      "build": "none",
+      "ci": "none",
+      "chore": "none"
+    }
+  },
+  "git": {
+    "requireCleanWorkingTree": true,
+    "requireSignedTags": true,
+    "commitMessageTemplate": "chore(release): cut {{tag}}",
+    "tagMessageTemplate": "Release {{tag}}"
+  },
+  "conventionalCommitHeaderPattern": "^(?<type>[a-z]+)(?:\\((?<scope>[a-z0-9-]+)\\))?(?<breaking>!)?:\\s+(?<subject>.+)$",
+  "versionFiles": [
+    "package.json",
+    "composer.json"
+  ]
+}

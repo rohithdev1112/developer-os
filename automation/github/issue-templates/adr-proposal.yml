@@ -1,0 +1,92 @@
+name: ADR Proposal
+description: Propose an Architecture Decision Record (ADR) for a significant technical or platform choice.
+title: "docs(adr): "
+labels: ["type:docs", "workflow:triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose significant architectural, data model, security boundary, or cross-team standard changes.
+        Approved proposals should be recorded as numbered ADRs under `docs/adr/`.
+
+  - type: dropdown
+    id: status
+    attributes:
+      label: Initial Status
+      options:
+        - Proposed
+        - RFC / Seeking Feedback
+        - Supersedes Existing ADR
+    validations:
+      required: true
+
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Primary Architectural Domain
+      options:
+        - Platform / Cross-Cutting Architecture
+        - Security / Auth / Multi-Tenancy
+        - Database / Storage / Migrations
+        - Backend API / Messaging / Queues
+        - Frontend / Design System / 3D
+        - Mobile (React Native)
+        - Infrastructure / CI-CD / Observability
+        - Billing / Ledger / Compliance
+    validations:
+      required: true
+
+  - type: input
+    id: owners
+    attributes:
+      label: Decision Owners & Reviewers
+      placeholder: e.g., @org/architecture-board, @org/security-team
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context & Problem Statement
+      description: Explain the forces, constraints, business drivers, and why a decision is required now.
+    validations:
+      required: true
+
+  - type: textarea
+    id: decision
+    attributes:
+      label: Proposed Decision
+      description: State the recommended option clearly and concretely.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Summarize at least two viable alternatives and why they were rejected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Consequences, Security & Cost Impact
+      placeholder: |
+        - Positive trade-offs:
+        - Negative trade-offs / debt:
+        - Security / compliance implications:
+        - Operational / cost implications:
+        - Rollback / exit strategy:
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-review Checks
+      options:
+        - label: Checked existing ADRs to avoid duplicating or silently contradicting prior decisions.
+          required: true
+        - label: Documented measurable criteria for success and review timeline.
+          required: true
