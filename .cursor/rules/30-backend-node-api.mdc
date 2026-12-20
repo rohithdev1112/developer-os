@@ -1,0 +1,23 @@
+---
+description: Node.js 22 LTS, Express, REST API, OpenAPI 3.1, validation, idempotency, logging, and background job standards.
+globs: "**/*.{ts,js,mjs,cjs}"
+alwaysApply: false
+---
+
+# Backend: Node.js, Express & REST APIs
+
+Load `.ai/backend/nodejs.md`, `.ai/backend/express.md`, `.ai/backend/api-design.md`, and `.ai/backend/error-handling.md`.
+
+## Layer Boundaries
+- Thin controllers/routes -> cohesive service/use-case layer -> repository ports/adapters.
+- Zero SQL/Mongoose queries inside controllers; zero external HTTP calls inside DB transactions.
+- Validate `body`, `query`, `params`, webhooks, and env vars at boundaries using Zod `.strict()`.
+
+## API & Reliability Contracts
+- RESTful plural nouns under `/api/v1/...`; explicit HTTP status codes; never return `200 OK` on application errors.
+- Return RFC 9457 Problem Details (`type`, `title`, `status`, `detail`, `instance`, `traceId`).
+- Use keyset cursor pagination with hard `limit` caps on list endpoints; allow-list filter/sort fields.
+- Require `Idempotency-Key` with SHA-256 request-hash validation on non-idempotent POST payment/invoice/order mutations.
+- Use Transactional Outbox (`FOR UPDATE SKIP LOCKED`) for reliable domain events, emails, and webhooks.
+- Use Pino structured JSON logging with redaction and W3C `traceparent` correlation.
+- Handle graceful `SIGTERM` shutdown, keep-alive/headers timeouts, `/healthz` (liveness) vs `/readyz` (readiness).

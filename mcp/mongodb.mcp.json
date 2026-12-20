@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "mongodb-readonly": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mongodb-js/mongodb-mcp-server",
+        "--readOnly"
+      ],
+      "env": {
+        "MDB_MCP_CONNECTION_STRING": "${env:MONGODB_READONLY_URI}"
+      }
+    }
+  }
+}

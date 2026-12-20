@@ -1,0 +1,65 @@
+# Dependencies
+node_modules/
+vendor/
+.pnp.*
+.pnpm-store/
+
+# Build & Framework Outputs
+dist/
+build/
+out/
+.next/
+.expo/
+.turbo/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials.json
+service-account*.json
+mcp/local.mcp.json
+
+# Mobile Build Artifacts
+android/app/build/
+ios/build/
+ios/Pods/
+*.apk
+*.aab
+*.ipa
+
+# PHP / Laravel
+bootstrap/cache/*.php
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+.phpunit.result.cache
+
+# Logs & Temp
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+tmp/
+temp/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/*.local.json

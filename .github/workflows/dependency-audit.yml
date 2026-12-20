@@ -1,0 +1,103 @@
+name: Dependency Audit
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/pnpm-lock.yaml"
+      - "**/composer.json"
+      - "**/composer.lock"
+      - ".github/workflows/dependency-audit.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/pnpm-lock.yaml"
+      - "**/composer.json"
+      - "**/composer.lock"
+      - ".github/workflows/dependency-audit.yml"
+  schedule:
+    # Weekly audit every Monday at 05:30 UTC
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Dependency Review (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Review dependency changes
+        # Pin to full 40-char commit SHA in production
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: "high"
+          deny-licenses: "GPL-2.0, GPL-3.0, AGPL-3.0"
+
+  node-audit:
+    name: Node Dependency Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Audit npm or pnpm lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "pnpm-lock.yaml" ]; then
+            corepack enable
+            pnpm audit --audit-level=high
+          elif [ -f "package-lock.json" ]; then
+            npm audit --audit-level=high
+          else
+            echo "No Node.js lockfile present in repository root; skipping lockfile audit."
+          fi
+
+  php-audit:
+    name: PHP Composer Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run composer audit when composer.lock exists
+        if: hashFiles('composer.lock') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/app:ro" \
+            -w /app \
+            composer:2 audit --locked --no-interaction

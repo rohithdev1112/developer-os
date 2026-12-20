@@ -1,0 +1,16 @@
+---
+description: Domain invariants for ERP, CRM, Billing/Invoicing, Multi-Tenant SaaS, Business Websites, and Landing Pages.
+globs: "**/{crm,erp,billing,invoice,ledger,saas,tenant,landing,marketing}/**/*.{ts,tsx,php,sql}"
+alwaysApply: false
+---
+
+# Enterprise Domains: ERP, CRM, Billing & SaaS
+
+Load matching specs from `.ai/domains/` (`crm.md`, `erp.md`, `billing.md`, `saas-multi-tenant.md`, `business-websites.md`, `landing-pages.md`).
+
+## Non-Negotiable Domain Invariants
+- **Billing / Finance:** Integer minor units or `NUMERIC`/`DECIMAL` only — never IEEE-754 floats. Server-side price/tax/discount calculation. Gapless transactional invoice numbering. Immutable double-entry ledger postings (reversals via credit/adjusting entries only). Snapshot customer/tax/price data onto issued invoices.
+- **ERP:** Append-only stock ledger + atomic `inventory_balances` updates. Canonical SKU lock ordering (`ORDER BY sku_id ASC`). 3-way match (PO/GRN/Invoice), fiscal period locking, Segregation of Duties (SoD).
+- **CRM:** Atomic lead-to-account/contact/deal conversion state machines. Territory/owner scoping, duplicate-merge audit trails, CSV formula-injection neutralization (`'`, `=`, `+`, `-`, `@`).
+- **SaaS Multi-Tenancy:** Decoupled `users`/`tenants`/`memberships`, last-owner removal protection, atomic quota enforcement, audited break-glass impersonation, GDPR purge/crypto-shredding.
+- **Websites & Landing Pages:** SSG/ISR first, strict LCP/INP/CLS budgets, technical SEO + escaped JSON-LD, accessible Turnstile/rate-limited lead capture, WCAG 2.2 AA.

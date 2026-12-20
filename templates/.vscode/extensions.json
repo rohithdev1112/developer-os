@@ -1,0 +1,31 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "biomejs.biome",
+    "editorconfig.editorconfig",
+    "bradlc.vscode-tailwindcss",
+    "yoavbls.pretty-ts-errors",
+    "usernamehw.errorlens",
+    "bmewburn.vscode-intelephense-client",
+    "xdebug.php-debug",
+    "ckolkman.vscode-postgres",
+    "mtxr.sqltools",
+    "ms-azuretools.vscode-docker",
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml",
+    "eamodio.gitlens",
+    "github.vscode-pull-request-github",
+    "vitest.explorer",
+    "ms-playwright.playwright",
+    "streetsidesoftware.code-spell-checker",
+    "gruntfuggly.todo-tree",
+    "42crunch.vscode-openapi",
+    "mikestead.dotenv"
+  ],
+  "unwantedRecommendations": [
+    "hookyqr.beautify",
+    "coenraads.bracket-pair-colorizer",
+    "coenraads.bracket-pair-colorizer-2"
+  ]
+}

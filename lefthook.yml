@@ -1,0 +1,27 @@
+# Lefthook — Fast local Git hook orchestrator
+# Install: npx lefthook install
+
+pre-commit:
+  parallel: true
+  commands:
+    secret-scan:
+      run: gitleaks protect --staged --config .gitleaks.toml --verbose
+      skip:
+        - merge
+        - rebase
+    validate-json:
+      glob: "*.json"
+      run: node ./scripts/validate-repo.mjs --json
+    format-check:
+      glob: "*.{js,mjs,ts,tsx,json,md,yml,yaml}"
+      run: npx prettier --check {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx commitlint --edit {1}
+
+pre-push:
+  commands:
+    repo-validate:
+      run: node ./scripts/validate-repo.mjs

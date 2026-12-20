@@ -1,0 +1,41 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "biomejs.biome",
+    "usernamehw.errorlens",
+    "eamodio.gitlens",
+    "christian-kohler.path-intellisense",
+    "editorconfig.editorconfig",
+    "bradlc.vscode-tailwindcss",
+    "bmewburn.vscode-intelephense-client",
+    "xdebug.php-debug",
+    "onecentlin.laravel-blade",
+    "amiralizadeh9480.laravel-extra-intellisense",
+    "expo.vscode-expo-tools",
+    "msjsdiag.vscode-react-native",
+    "Prisma.prisma",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "mtxr.sqltools-driver-mysql",
+    "mongodb.mongodb-vscode",
+    "humao.rest-client",
+    "ms-azuretools.vscode-docker",
+    "github.vscode-github-actions",
+    "github.copilot",
+    "github.copilot-chat",
+    "redhat.vscode-yaml",
+    "davidanson.vscode-markdownlint",
+    "yzhang.markdown-all-in-one",
+    "tamasfe.even-better-toml",
+    "ms-playwright.playwright",
+    "vitest.explorer",
+    "sonarsource.sonarlint-vscode"
+  ],
+  "unwantedRecommendations": [
+    "hookyqr.beautify",
+    "ms-vscode.vscode-typescript-tslint-plugin",
+    "coenraads.bracket-pair-colorizer",
+    "coenraads.bracket-pair-colorizer-2"
+  ]
+}

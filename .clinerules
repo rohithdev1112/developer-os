@@ -1,0 +1,14 @@
+# Cline Rules — Enterprise Developer OS
+# Canonical source of truth: AGENTS.md
+# Modular rules: .cline/rules/*.md
+
+Read and strictly obey `AGENTS.md`, `.ai/memory/project-standards.md`, and `.ai/memory/forbidden-patterns.md` before executing tasks.
+
+## Non-Negotiable Engineering Rules
+1. Enterprise, production-ready output only — zero vibe coding, zero stubs, zero demo code.
+2. Security by default: OWASP Top 10, API Top 10, ASVS L2. Parameterized queries, server-side RBAC/ABAC + tenant isolation + ownership checks, Argon2id/bcrypt>=12, no secrets in code/logs.
+3. Clean Architecture & SOLID: thin transport, cohesive services, repository ports, Zod/FormRequest/DTO validation, RFC 9457 Problem Details, Transactional Outbox.
+4. Strict typing: TS (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, no `any`); PHP 8.3+ (`declare(strict_types=1);`, PER-CS 2.0, PHPStan max).
+5. Domain invariants: minor-unit/decimal money, immutable double-entry ledger, `Idempotency-Key`, atomic ERP/CRM state machines, RLS + composite tenant FKs.
+6. Frontend/Mobile/3D: 4 UI states, WCAG 2.2 AA, GPU-composited motion, `prefers-reduced-motion`, RN `SecureStore`/`FlashList`, Three.js/R3F disposal + DPR cap + fallback.
+7. Verify empirically: run lint, typecheck, tests, build, and `node ./scripts/validate-repo.mjs`; never claim unrun checks passed.

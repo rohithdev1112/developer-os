@@ -1,0 +1,82 @@
+{
+  "folders": [
+    {
+      "name": "Developer OS (Root)",
+      "path": "."
+    },
+    {
+      "name": "AI Brain (.ai)",
+      "path": ".ai"
+    },
+    {
+      "name": "Architecture & ADRs",
+      "path": "architecture"
+    },
+    {
+      "name": "Templates",
+      "path": "templates"
+    },
+    {
+      "name": "Docker & Infra",
+      "path": "docker"
+    },
+    {
+      "name": "MCP Servers",
+      "path": "mcp"
+    },
+    {
+      "name": "Checklists & Docs",
+      "path": "checklists"
+    }
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit",
+      "source.organizeImports": "explicit"
+    },
+    "files.eol": "\n",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.exclude": {
+      "**/.git": true,
+      "**/node_modules": true,
+      "**/vendor": true,
+      "**/.next": true,
+      "**/dist": true,
+      "**/build": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/vendor": true,
+      "**/pnpm-lock.yaml": true,
+      "**/package-lock.json": true,
+      "**/composer.lock": true
+    },
+    "markdown.validate.enabled": true,
+    "github.copilot.chat.codeGeneration.useInstructionFiles": true
+  },
+  "extensions": {
+    "recommendations": [
+      "esbenp.prettier-vscode",
+      "dbaeumer.vscode-eslint",
+      "biomejs.biome",
+      "usernamehw.errorlens",
+      "eamodio.gitlens",
+      "github.copilot",
+      "github.copilot-chat",
+      "github.vscode-github-actions",
+      "ms-azuretools.vscode-docker",
+      "davidanson.vscode-markdownlint",
+      "redhat.vscode-yaml",
+      "yzhang.markdown-all-in-one",
+      "bmewburn.vscode-intelephense-client",
+      "bradlc.vscode-tailwindcss",
+      "Prisma.prisma",
+      "expo.vscode-expo-tools",
+      "mtxr.sqltools",
+      "humao.rest-client"
+    ]
+  }
+}

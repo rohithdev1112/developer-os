@@ -1,0 +1,28 @@
+# PHPStan Level 9 Strict Configuration Template
+# Run: vendor/bin/phpstan analyse --memory-limit=1G
+
+includes:
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+
+parameters:
+    level: 9
+    paths:
+        - src
+        - tests
+
+    tmpDir: var/cache/phpstan
+    parallel:
+        maximumNumberOfProcesses: 4
+
+    checkExplicitMixedMissingReturn: true
+    checkFunctionNameCase: true
+    checkInternalClassCaseSensitivity: true
+    checkMissingCallableSignature: true
+    checkUninitializedProperties: true
+    reportUnmatchedIgnoredErrors: true
+    treatPhpDocTypesAsCertain: true
+
+    # Exclude generated or vendor artifacts only
+    excludePaths:
+        - vendor/*
+        - var/*

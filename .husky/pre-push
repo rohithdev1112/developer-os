@@ -1,0 +1,4 @@
+# Enterprise Developer OS — Husky pre-push hook
+# Blocks pushes with broken links, stub markdown, invalid JSON, or leaked secrets.
+
+node ./scripts/validate-repo.mjs

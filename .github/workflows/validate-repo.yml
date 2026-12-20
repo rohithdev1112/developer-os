@@ -1,0 +1,52 @@
+name: Validate Repository
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production (automated via Dependabot / pinact)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Run Developer OS repository validator
+        run: node ./scripts/validate-repo.mjs
+
+      - name: Check formatting and lint (when lockfile exists)
+        if: hashFiles('package-lock.json') != '' || hashFiles('pnpm-lock.yaml') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "pnpm-lock.yaml" ]; then
+            corepack enable
+            pnpm install --frozen-lockfile --ignore-scripts
+            pnpm run format:check
+            pnpm run lint
+          elif [ -f "package-lock.json" ]; then
+            npm ci --ignore-scripts
+            npm run format:check
+            npm run lint
+          fi

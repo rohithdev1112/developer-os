@@ -1,0 +1,103 @@
+{
+  "inputs": [
+    {
+      "id": "github-mcp-token",
+      "type": "promptString",
+      "description": "GitHub fine-grained PAT (repo-scoped, minimal read permissions; never org admin)",
+      "password": true
+    },
+    {
+      "id": "postgres-readonly-url",
+      "type": "promptString",
+      "description": "PostgreSQL read-only URI for dev/staging mcp_readonly role",
+      "password": true
+    },
+    {
+      "id": "mysql-readonly-host",
+      "type": "promptString",
+      "description": "MySQL read-only host (dev/staging only)",
+      "password": false
+    },
+    {
+      "id": "mysql-readonly-user",
+      "type": "promptString",
+      "description": "MySQL SELECT-only user (e.g. mcp_readonly)",
+      "password": false
+    },
+    {
+      "id": "mysql-readonly-password",
+      "type": "promptString",
+      "description": "MySQL read-only password",
+      "password": true
+    },
+    {
+      "id": "mysql-readonly-db",
+      "type": "promptString",
+      "description": "MySQL target dev/staging database name",
+      "password": false
+    },
+    {
+      "id": "mongodb-readonly-uri",
+      "type": "promptString",
+      "description": "MongoDB read-only URI (dev/staging read role only)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "github": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github-mcp-token}"
+      }
+    },
+    "postgres-readonly": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "${input:postgres-readonly-url}"],
+      "env": {
+        "PGAPPNAME": "developer-os-vscode-mcp-readonly",
+        "PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=2000"
+      }
+    },
+    "mysql-readonly": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@benborla29/mcp-server-mysql"],
+      "env": {
+        "MYSQL_HOST": "${input:mysql-readonly-host}",
+        "MYSQL_PORT": "3306",
+        "MYSQL_USER": "${input:mysql-readonly-user}",
+        "MYSQL_PASS": "${input:mysql-readonly-password}",
+        "MYSQL_DB": "${input:mysql-readonly-db}",
+        "ALLOW_INSERT_OPERATION": "false",
+        "ALLOW_UPDATE_OPERATION": "false",
+        "ALLOW_DELETE_OPERATION": "false"
+      }
+    },
+    "mongodb-readonly": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@mongodb-js/mongodb-mcp-server", "--readOnly"],
+      "env": {
+        "MDB_MCP_CONNECTION_STRING": "${input:mongodb-readonly-uri}"
+      }
+    },
+    "filesystem-workspace": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceFolder}"]
+    },
+    "playwright-isolated": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp", "--headless", "--isolated", "--caps=core"]
+    },
+    "context7-docs": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    }
+  }
+}

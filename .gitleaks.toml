@@ -1,0 +1,45 @@
+title = "Enterprise Developer OS Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "developer-os-env-secret"
+description = "Generic high-entropy secret or password assignment"
+regex = '''(?i)(api_key|apikey|secret_key|private_key|access_token|auth_token|db_password|jwt_secret)\s*[:=]\s*["']([A-Za-z0-9+/=_\-]{20,})["']'''
+tags = ["key", "secret"]
+
+[[rules]]
+id = "developer-os-postgres-uri"
+description = "PostgreSQL connection URI containing embedded password"
+regex = '''postgres(ql)?://[^:\s]+:[^@\s<>{}$]+@[^/\s]+/[^\s"']+'''
+tags = ["database", "credentials"]
+
+[[rules]]
+id = "developer-os-mysql-uri"
+description = "MySQL connection URI containing embedded password"
+regex = '''mysql://[^:\s]+:[^@\s<>{}$]+@[^/\s]+/[^\s"']+'''
+tags = ["database", "credentials"]
+
+[[rules]]
+id = "developer-os-mongodb-uri"
+description = "MongoDB connection URI containing embedded password"
+regex = '''mongodb(\+srv)?://[^:\s]+:[^@\s<>{}$]+@[^\s"']+'''
+tags = ["database", "credentials"]
+
+[allowlist]
+description = "Allow explicit documentation placeholders and example env files"
+paths = [
+  '''\.env\.example$''',
+  '''\.env\..*\.example$''',
+  '''\.gitleaks\.toml$''',
+  '''\.ai/security/secrets\.md$'''
+]
+regexes = [
+  '''CHANGE_ME''',
+  '''REPLACE_WITH_''',
+  '''YOUR_[A-Z0-9_]+''',
+  '''example\.com''',
+  '''<[^>]+>''',
+  '''\$\{[A-Z0-9_]+\}'''
+]

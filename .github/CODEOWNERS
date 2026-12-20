@@ -1,0 +1,34 @@
+# Enterprise Developer OS — CODEOWNERS
+# Replace `@your-org` team handles with your actual GitHub organization teams
+# when bootstrapping or adopting this repository.
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default fallback owner for anything not explicitly matched below
+*                                    @your-org/platform-maintainers
+
+# Core AI engineering contracts & governance
+/AGENTS.md                           @your-org/platform-maintainers @your-org/security-owners
+/CLAUDE.md                           @your-org/platform-maintainers
+/GEMINI.md                           @your-org/platform-maintainers
+/COPILOT.md                          @your-org/platform-maintainers
+/SECURITY.md                         @your-org/security-owners
+/CONTRIBUTING.md                     @your-org/platform-maintainers
+/.gitleaks.toml                      @your-org/security-owners
+/.ai/security/                       @your-org/security-owners
+/.ai/rules/security.md               @your-org/security-owners
+
+# CI/CD, GitHub automation, and container blueprints
+/.github/                            @your-org/devops-owners @your-org/security-owners
+/.github/workflows/                  @your-org/devops-owners @your-org/security-owners
+/docker/                             @your-org/devops-owners @your-org/security-owners
+/scripts/                            @your-org/devops-owners
+
+# Stack & domain rules (optional granular ownership in derived repositories)
+/.ai/frontend/                       @your-org/frontend-owners
+/.ai/ui-ux/                          @your-org/frontend-owners
+/.ai/three-d/                        @your-org/frontend-owners
+/.ai/backend/                        @your-org/backend-owners
+/.ai/php/                            @your-org/backend-owners
+/.ai/database/                       @your-org/database-owners
+/.ai/react-native/                   @your-org/mobile-owners
+/mcp/                                @your-org/security-owners @your-org/platform-maintainers

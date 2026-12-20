@@ -1,0 +1,47 @@
+[
+  {
+    "key": "ctrl+alt+t",
+    "command": "workbench.action.tasks.runTask",
+    "args": "Developer OS: Validate Repo (Node)"
+  },
+  {
+    "key": "ctrl+alt+s",
+    "command": "workbench.action.tasks.runTask",
+    "args": "Security: Gitleaks Scan"
+  },
+  {
+    "key": "ctrl+alt+l",
+    "command": "workbench.action.tasks.runTask",
+    "args": "Quality: Lint & Typecheck"
+  },
+  {
+    "key": "ctrl+shift+alt+p",
+    "command": "workbench.action.quickOpen",
+    "args": ".ai/prompts/"
+  },
+  {
+    "key": "ctrl+shift+alt+c",
+    "command": "workbench.action.quickOpen",
+    "args": "checklists/"
+  },
+  {
+    "key": "ctrl+shift+alt+r",
+    "command": "workbench.action.quickOpen",
+    "args": ".ai/rules/"
+  },
+  {
+    "key": "ctrl+shift+alt+a",
+    "command": "workbench.action.quickOpen",
+    "args": "architecture/"
+  },
+  {
+    "key": "ctrl+k ctrl+d",
+    "command": "editor.action.formatDocument",
+    "when": "editorTextFocus && !editorReadonly"
+  },
+  {
+    "key": "ctrl+shift+e",
+    "command": "workbench.view.explorer",
+    "when": "!editorTextFocus"
+  }
+]

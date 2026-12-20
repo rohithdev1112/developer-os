@@ -1,0 +1,68 @@
+{
+  "name": "Enterprise Developer OS",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "node",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "moby": false
+    }
+  },
+  "containerEnv": {
+    "NODE_ENV": "development",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+    "HUSKY": "1"
+  },
+  "runArgs": [
+    "--security-opt=no-new-privileges:true",
+    "--cap-drop=ALL"
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "files.eol": "\n",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "php.validate.executablePath": "/usr/bin/php"
+      },
+      "extensions": [
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "biomejs.biome",
+        "usernamehw.errorlens",
+        "eamodio.gitlens",
+        "github.copilot",
+        "github.copilot-chat",
+        "github.vscode-github-actions",
+        "ms-azuretools.vscode-docker",
+        "davidanson.vscode-markdownlint",
+        "redhat.vscode-yaml",
+        "bmewburn.vscode-intelephense-client",
+        "bradlc.vscode-tailwindcss",
+        "mtxr.sqltools",
+        "humao.rest-client"
+      ]
+    }
+  },
+  "forwardPorts": [3000, 4000, 5173, 5432, 3306, 6379, 8080],
+  "portsAttributes": {
+    "3000": { "label": "Web / Next.js", "onAutoForward": "notify" },
+    "4000": { "label": "Node API", "onAutoForward": "notify" },
+    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" },
+    "3306": { "label": "MySQL", "onAutoForward": "silent" },
+    "6379": { "label": "Redis", "onAutoForward": "silent" },
+    "8080": { "label": "PHP / Nginx", "onAutoForward": "notify" }
+  }
+}

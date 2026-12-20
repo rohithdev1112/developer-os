@@ -1,0 +1,24 @@
+---
+description: React 19, Next.js App Router, Tailwind CSS, accessibility (WCAG 2.2 AA), UI/UX, and GPU-composited motion rules.
+globs: "**/*.{tsx,jsx,css,scss}"
+alwaysApply: false
+---
+
+# Frontend: React 19, Next.js & UI/UX
+
+Load `.ai/frontend/react-standards.md`, `.ai/frontend/nextjs-standards.md`, `.ai/ui-ux/README.md`, and `.ai/ui-ux/motion-microinteractions.md`.
+
+## Next.js & React Standards
+- Default to Server Components; add `'use client'` strictly for hooks, event handlers, or browser APIs.
+- Protect server-only modules with `import 'server-only'`. Never expose secrets via `NEXT_PUBLIC_*`.
+- Authenticate and authorize inside Server Actions, Route Handlers, and Data Access Layers (not solely in middleware).
+- Await async `params`/`searchParams` in Next.js 15+.
+- Never use `dangerouslySetInnerHTML` without strict `DOMPurify` allow-list sanitization; escape JSON-LD (`\u003c`).
+- Validate `returnTo`/redirect URLs to prevent open redirects.
+
+## UI/UX, Accessibility & Motion
+- Explicitly implement all 4 UI states: `loading` (geometry-matched skeleton), `empty` (first-use vs filtered vs restricted), `error` (recoverable), and `success`.
+- Enforce WCAG 2.2 AA: semantic HTML, keyboard navigation, visible focus rings, 4.5:1 text contrast, proper ARIA roles/labels, and `tabular-nums` for numeric/currency columns.
+- Motion (Emilkowalski discipline): animate `transform`/`opacity` only, keep micro-interactions interruptible (150–250ms), and honor `prefers-reduced-motion`.
+- Forms: React Hook Form + Zod (or `useActionState`), accessible `aria-invalid`/`aria-describedby`, server field-error mapping, no double-submit.
+- Performance: avoid client waterfalls, virtualize lists >100–200 rows, use `next/image` and `next/font`.

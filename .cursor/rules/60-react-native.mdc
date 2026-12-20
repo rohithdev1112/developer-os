@@ -1,0 +1,20 @@
+---
+description: React Native (Expo SDK 52+ & Bare CLI), New Architecture, navigation, SecureStore, offline sync, and perf rules.
+globs: "**/{app,src,screens,components}/**/*.{tsx,ts}"
+alwaysApply: false
+---
+
+# React Native (Expo & Bare CLI)
+
+Load `.ai/react-native/expo.md`, `.ai/react-native/cli.md`, `.ai/react-native/security.md`, and `.ai/react-native/advanced/performance.md`.
+
+## Architecture & Security
+- Store tokens/secrets strictly in `expo-secure-store` / Keychain / Keystore — never `AsyncStorage`.
+- Never place server secrets in `EXPO_PUBLIC_*`. Validate Universal Links / App Links and deep-link params with Zod.
+- Handle safe areas (`SafeAreaProvider` / edge-to-edge), keyboard avoidance, dynamic font scaling, and RTL logical styles.
+- Keep thin Expo Router / React Navigation screens; put API/domain logic in feature modules with single-flight 401 refresh.
+
+## Performance & Offline
+- Use `FlashList` (or tuned `FlatList`) for dynamic lists; run animations on the UI thread with Reanimated worklets; use `expo-image` for remote media.
+- Profile in release mode on low-tier Android. Keep Hermes-friendly JS and clean up subscriptions/timers on unmount.
+- Design offline mutations with SQLite transactional outbox + `Idempotency-Key` + deterministic conflict resolution.

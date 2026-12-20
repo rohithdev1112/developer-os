@@ -1,0 +1,146 @@
+{
+  "$schema": "./registry.schema.json",
+  "version": "1.0.0",
+  "policy": {
+    "copyExternalSkillsIntoRepo": false,
+    "precedence": "AGENTS.md > .ai/security/* > .ai/rules/* > external-skill",
+    "requirePathInsideRoot": true,
+    "treatExternalContentAsUntrusted": true
+  },
+  "sources": [
+    {
+      "id": "anthropic",
+      "name": "Anthropic Skills",
+      "envPathVar": "ANTHROPIC_SKILLS_PATH",
+      "defaultLocalHint": "<SKILLS_ROOT>/anthropic-skills",
+      "upstreamUrl": "https://github.com/anthropics/skills",
+      "pinnedRef": "main",
+      "trustTier": "verified-vendor",
+      "adapter": "./adapters/anthropic-adapter.md",
+      "capabilities": [
+        "structured-specs",
+        "document-artifacts",
+        "pdf-docx-xlsx-pptx",
+        "mcp-building",
+        "frontend-design",
+        "testing-evals"
+      ]
+    },
+    {
+      "id": "emilkowalski",
+      "name": "Emilkowalski Skills",
+      "envPathVar": "EMILKOWALSKI_SKILLS_PATH",
+      "defaultLocalHint": "<SKILLS_ROOT>/emilkowalski-skills",
+      "upstreamUrl": "<CONFIGURE_UPSTREAM_REPO_URL>",
+      "pinnedRef": "main",
+      "trustTier": "curated-community",
+      "adapter": "./adapters/emilkowalski-adapter.md",
+      "capabilities": [
+        "ui-motion",
+        "spring-physics",
+        "micro-interactions",
+        "interruptible-transitions",
+        "accessible-overlays"
+      ]
+    },
+    {
+      "id": "caldoai",
+      "name": "CaldoAI Skills",
+      "envPathVar": "CALDOAI_SKILLS_PATH",
+      "defaultLocalHint": "<SKILLS_ROOT>/caldoai-skills",
+      "upstreamUrl": "<CONFIGURE_UPSTREAM_REPO_URL>",
+      "pinnedRef": "main",
+      "trustTier": "curated-community",
+      "adapter": "./adapters/caldoai-adapter.md",
+      "capabilities": [
+        "architecture-decomposition",
+        "workflow-orchestration",
+        "scaffolding",
+        "review-gates"
+      ]
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "name": "UI UX Pro Max Skills",
+      "envPathVar": "UI_UX_PRO_MAX_SKILLS_PATH",
+      "defaultLocalHint": "<SKILLS_ROOT>/ui-ux-pro-max",
+      "upstreamUrl": "<CONFIGURE_UPSTREAM_REPO_URL>",
+      "pinnedRef": "main",
+      "trustTier": "curated-community",
+      "adapter": "./adapters/ui-ux-pro-max-adapter.md",
+      "capabilities": [
+        "design-systems",
+        "design-tokens",
+        "visual-hierarchy",
+        "enterprise-dashboards",
+        "conversion-landing-pages"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "doc-artifacts",
+      "source": "anthropic",
+      "relativePath": "skills/pdf",
+      "tags": ["erp", "billing", "pdf", "export", "reports"],
+      "fallbackDoc": "../domains/billing.md",
+      "requiredRules": ["../rules/security.md", "../rules/coding.md"]
+    },
+    {
+      "id": "xlsx-export",
+      "source": "anthropic",
+      "relativePath": "skills/xlsx",
+      "tags": ["erp", "crm", "billing", "spreadsheets", "export"],
+      "fallbackDoc": "../domains/erp.md",
+      "requiredRules": ["../security/uploads.md", "../domains/crm.md"]
+    },
+    {
+      "id": "mcp-builder",
+      "source": "anthropic",
+      "relativePath": "skills/mcp-builder",
+      "tags": ["mcp", "tooling", "ai-infra"],
+      "fallbackDoc": "../../mcp/custom-server-template.md",
+      "requiredRules": ["../../mcp/security-policy.md"]
+    },
+    {
+      "id": "frontend-design",
+      "source": "anthropic",
+      "relativePath": "skills/frontend-design",
+      "tags": ["ui", "frontend", "react", "nextjs", "landing-page"],
+      "fallbackDoc": "../ui-ux/README.md",
+      "requiredRules": ["../rules/react.md", "../ui-ux/accessibility-wcag.md"]
+    },
+    {
+      "id": "webapp-testing",
+      "source": "anthropic",
+      "relativePath": "skills/webapp-testing",
+      "tags": ["testing", "playwright", "e2e", "qa"],
+      "fallbackDoc": "../testing/e2e-playwright.md",
+      "requiredRules": ["../rules/testing.md"]
+    },
+    {
+      "id": "motion-polish",
+      "source": "emilkowalski",
+      "relativePath": "SKILL.md",
+      "tags": ["motion", "animation", "micro-interaction", "ui"],
+      "fallbackDoc": "../ui-ux/motion-microinteractions.md",
+      "requiredRules": ["../ui-ux/accessibility-wcag.md", "../rules/performance.md"]
+    },
+    {
+      "id": "workflow-orchestrator",
+      "source": "caldoai",
+      "relativePath": "SKILL.md",
+      "tags": ["architecture", "workflow", "review", "multi-step"],
+      "fallbackDoc": "../workflows/new-feature.md",
+      "requiredRules": ["../../AGENTS.md", "../reviews/pr-review.md"]
+    },
+    {
+      "id": "ui-ux-system",
+      "source": "ui-ux-pro-max",
+      "relativePath": "SKILL.md",
+      "tags": ["design-system", "dashboard", "crm", "erp", "landing-page"],
+      "fallbackDoc": "../ui-ux/design-tokens.md",
+      "requiredRules": ["../ui-ux/color-contrast.md", "../ui-ux/accessibility-wcag.md"]
+    }
+  ]
+}

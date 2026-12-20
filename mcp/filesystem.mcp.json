@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "filesystem-workspace": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${env:MCP_WORKSPACE_ROOT}"
+      ],
+      "env": {}
+    }
+  }
+}

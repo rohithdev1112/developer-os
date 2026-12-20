@@ -1,0 +1,140 @@
+name: CI — Node.js / Express / MERN API
+
+# Reusable workflow for derived Node.js / Express / MERN repositories.
+# To enable automatically on push/PR in a project repo, call this workflow
+# via `uses: ./.github/workflows/ci-node.yml` from your app's CI entrypoint
+# or uncomment a push/pull_request trigger block.
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: "Node.js version"
+        required: false
+        type: string
+        default: "22"
+      working-directory:
+        description: "Directory containing package.json"
+        required: false
+        type: string
+        default: "."
+      run-tests:
+        description: "Run test suite"
+        required: false
+        type: boolean
+        default: true
+      run-build:
+        description: "Run production build"
+        required: false
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      node-version:
+        description: "Node.js version"
+        required: false
+        type: string
+        default: "22"
+      working-directory:
+        description: "Directory containing package.json"
+        required: false
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci-node:
+    name: Node API Quality & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    env:
+      NODE_ENV: "test"
+      CI: "true"
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Detect package manager and install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "pnpm-lock.yaml" ]; then
+            corepack enable
+            pnpm install --frozen-lockfile --ignore-scripts
+            echo "PKG_RUN=pnpm run" >> "${GITHUB_ENV}"
+            echo "PKG_AUDIT=pnpm audit --audit-level=high" >> "${GITHUB_ENV}"
+          elif [ -f "package-lock.json" ]; then
+            npm ci --ignore-scripts
+            echo "PKG_RUN=npm run" >> "${GITHUB_ENV}"
+            echo "PKG_AUDIT=npm audit --audit-level=high" >> "${GITHUB_ENV}"
+          else
+            echo "::error::No lockfile (pnpm-lock.yaml or package-lock.json) found. Commit a lockfile for reproducible builds."
+            exit 1
+          fi
+
+      - name: Lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node -e 'const p = require("./package.json"); process.exit(p.scripts?.lint ? 0 : 1)'; then
+            ${PKG_RUN} lint
+          else
+            echo "No lint script defined; skipping."
+          fi
+
+      - name: Typecheck
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node -e 'const p = require("./package.json"); process.exit(p.scripts?.typecheck ? 0 : 1)'; then
+            ${PKG_RUN} typecheck
+          elif [ -f "tsconfig.json" ]; then
+            npx tsc --noEmit
+          else
+            echo "No typecheck script or tsconfig.json found; skipping."
+          fi
+
+      - name: Run tests
+        if: ${{ inputs.run-tests != false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node -e 'const p = require("./package.json"); process.exit(p.scripts?.test ? 0 : 1)'; then
+            ${PKG_RUN} test
+          else
+            echo "No test script defined; skipping."
+          fi
+
+      - name: Build
+        if: ${{ inputs.run-build != false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node -e 'const p = require("./package.json"); process.exit(p.scripts?.build ? 0 : 1)'; then
+            ${PKG_RUN} build
+          else
+            echo "No build script defined; skipping."
+          fi
+
+      - name: Dependency audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          ${PKG_AUDIT}

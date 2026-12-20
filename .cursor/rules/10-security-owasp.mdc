@@ -1,0 +1,18 @@
+---
+description: OWASP Top 10, API Top 10, ASVS L2 security invariants, auth/authz, crypto, secrets, and multi-tenant isolation.
+globs:
+alwaysApply: true
+---
+
+# Security & OWASP Rules (Zero Exceptions)
+
+Ground in `.ai/security/README.md`, `.ai/security/owasp-top10.md`, `.ai/security/owasp-api-top10.md`, and `.ai/security/owasp-asvs.md`.
+
+## Mandatory Controls
+- **Injection:** Parameterized queries / bound statements only. Zero SQL/NoSQL string interpolation. Reject raw dynamic Mongo operators (`$where`, `$ne`, `$regex`) from client input. Escape `LIKE` wildcards and allow-list `ORDER BY` identifiers.
+- **Auth & Passwords:** Argon2id (preferred: `m=65536,t=3,p=1`) or bcrypt cost >= 12. Never MD5/SHA1/SHA256. Never store tokens/JWTs in `localStorage` or unencrypted `AsyncStorage`. Use `HttpOnly; Secure; SameSite` cookies on web and `SecureStore`/Keychain/Keystore on mobile.
+- **Authorization (BOLA/BFLA):** Verify server-side RBAC/ABAC permission, `tenant_id` scope, and object ownership on EVERY private read and mutation. Never trust client-supplied `userId`, `tenantId`, `role`, or `price`.
+- **Multi-Tenant Isolation:** Scope every DB query, RLS context (`set_config(..., true)`), cache key, S3 path, and queue payload by `tenant_id`.
+- **Web & API Defenses:** Nonce-based CSP, exact-origin CORS allow-list, CSRF protection on cookie auth, SSRF IP-pinned fetch blocking private/metadata ranges, magic-byte upload checks + UUID object keys, rate limiting (fail-closed on auth).
+- **Webhooks & Secrets:** Verify raw-body HMAC-SHA256 using constant-time comparison + timestamp window + event deduplication. Secrets via env/vault only; fail fast on boot validation; zero secrets committed to git.
+- **Logging & Errors:** Redact tokens, passwords, keys, and PII before structured JSON logging. Emit RFC 9457 Problem Details without stack traces or internal SQL details.

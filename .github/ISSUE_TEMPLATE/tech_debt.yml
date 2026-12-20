@@ -1,0 +1,62 @@
+name: Tech Debt & Refactoring
+description: Track maintainability, duplication, outdated pins, or structural cleanup with clear risk and scope.
+title: "refactor(<scope>): "
+labels: ["tech-debt", "triage"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Debt Category
+      options:
+        - Supply-chain / Dependency or Action SHA pinning
+        - Duplication / Drift across templates or workflows
+        - Tooling / Script reliability
+        - Performance / CI runtime
+        - Documentation accuracy
+        - Architecture boundary violation
+        - Test / Validation coverage gap
+    validations:
+      required: true
+
+  - type: input
+    id: affected
+    attributes:
+      label: Affected File(s) or Directory
+      placeholder: e.g., .github/workflows/*.yml
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Engineering Risk / Cost of Inaction
+      placeholder: Explain maintenance burden, flake rate, drift risk, or security exposure.
+    validations:
+      required: true
+
+  - type: textarea
+    id: remediation
+    attributes:
+      label: Proposed Remediation
+      placeholder: Outline the minimal, incremental change to resolve this safely.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Estimated Effort
+      options:
+        - Small (< 2 hours)
+        - Medium (0.5 - 2 days)
+        - Large (> 2 days, split into smaller PRs)
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification Plan
+      placeholder: List exact checks/tests proving no regression.
+    validations:
+      required: true

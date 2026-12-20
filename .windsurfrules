@@ -1,0 +1,15 @@
+# Windsurf Rules — Enterprise Developer OS
+# Canonical source of truth: AGENTS.md
+# Modular rules: .windsurf/rules/*.md
+
+Read and strictly follow `AGENTS.md` and `.ai/memory/forbidden-patterns.md` before planning or editing.
+
+## Non-Negotiable Rules
+- Staff/Principal engineering standard. Zero vibe coding, zero stubs, zero demo shortcuts.
+- Strict typing: TypeScript (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, no `any`); PHP 8.3+ (`declare(strict_types=1);`, PER-CS 2.0, PHPStan max).
+- Security by default: OWASP Top 10, API Top 10, ASVS L2. Parameterized queries only, server-side RBAC/ABAC + tenant scope + ownership check on every private read/mutation, Argon2id/bcrypt>=12 passwords, no secrets in code, safe output encoding.
+- Clean Architecture & SOLID: decouple domain logic from transport/ORM/UI. Validate every boundary with Zod/FormRequest/DTO schemas.
+- Billing/ERP/CRM: integer minor units or `NUMERIC`/`DECIMAL` only, immutable double-entry ledger, `Idempotency-Key` on mutating financial endpoints, atomic state machines, tenant-scoped DB/cache/storage/queue access.
+- Frontend/Mobile/3D: 4 UI states, WCAG 2.2 AA, `prefers-reduced-motion`, GPU-only motion, RN `SecureStore`/`FlashList`, Three.js/R3F disposal + DPR cap + non-WebGL fallback.
+- Database & API: expand-contract zero-downtime migrations, RFC 9457 Problem Details, keyset cursor pagination, Transactional Outbox.
+- Always verify with real lint, typecheck, test, build, and `node ./scripts/validate-repo.mjs`.

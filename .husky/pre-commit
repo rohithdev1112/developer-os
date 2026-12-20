@@ -1,0 +1,16 @@
+# Enterprise Developer OS — Husky pre-commit hook
+# Runs staged secret detection, lint-staged formatting/linting, and JSON validation.
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --config .gitleaks.toml --verbose
+elif command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -File ./scripts/check-secrets.ps1 -Staged
+else
+  echo "[pre-commit] WARNING: gitleaks not found; relying on CI secret scan." >&2
+fi
+
+if [ -d node_modules/.bin ] && [ -x node_modules/.bin/lint-staged ]; then
+  npx --no-install lint-staged
+fi
+
+node ./scripts/validate-repo.mjs --json

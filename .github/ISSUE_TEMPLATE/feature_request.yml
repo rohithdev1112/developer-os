@@ -1,0 +1,69 @@
+name: Feature Request
+description: Propose a new blueprint, workflow, Dockerfile, template, rule, or capability.
+title: "feat(<scope>): "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What real engineering problem does this solve?
+      placeholder: Describe the gap, risk, or repeated friction in production projects.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Concrete deliverables, scope, and non-goals.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: stack
+    attributes:
+      label: Primary Stack / Domain
+      multiple: true
+      options:
+        - Repository Governance / CI
+        - Docker / Infrastructure
+        - Node.js / Express / MERN
+        - Next.js / React / TypeScript
+        - PHP 8.3+ / Laravel
+        - React Native (Expo / CLI)
+        - Databases (PostgreSQL / MySQL / MongoDB / Redis)
+        - Three.js / R3F
+        - CRM / ERP / Billing Domains
+        - Security / Compliance
+        - AI Tooling / MCP / Skills
+    validations:
+      required: true
+
+  - type: textarea
+    id: security_impact
+    attributes:
+      label: Security, Multi-Tenant & Compliance Impact
+      description: Note auth/authz, tenant isolation, secret handling, OWASP, or PCI considerations.
+      placeholder: e.g., Requires least-privilege token permissions and non-root execution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria & Verification
+      placeholder: |
+        - [ ] Syntax validated via ...
+        - [ ] Documentation updated
+        - [ ] `node ./scripts/validate-repo.mjs` passes
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: adr
+    attributes:
+      label: Architecture Governance
+      options:
+        - label: If this changes a default architecture or weakens an existing gate, I will include an ADR.
+          required: true

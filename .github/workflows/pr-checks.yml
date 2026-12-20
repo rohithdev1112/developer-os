@@ -1,0 +1,101 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: ["main"]
+    types: ["opened", "edited", "synchronize", "reopened"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: PR Title & Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate Conventional Commit PR title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e '
+            const title = process.env.PR_TITLE ?? "";
+            const allowed = "feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|security";
+            const pattern = new RegExp(`^(${allowed})(\\([a-z0-9._-]+\\))?!?: [a-z0-9].{2,99}$`);
+            if (!pattern.test(title)) {
+              console.error(`Invalid PR title: "${title}"`);
+              console.error("Expected Conventional Commit format matching commitlint.config.js, e.g. feat(docker): add hardened node api image");
+              process.exit(1);
+            }
+            console.log(`PR title valid: ${title}`);
+          '
+
+      - name: Check for forbidden secret or local environment files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          forbidden="$(git diff --name-only --diff-filter=AMR "${BASE_SHA}...${HEAD_SHA}" \
+            | grep -E '(^|/)\.env(\.[^/]+)?$|\.(pem|key|p12|pfx|jks|keystore)$|(^|/)credentials\.json$|(^|/)service-account.*\.json$|(^|/)mcp/local\.mcp\.json$' \
+            | grep -vE '(^|/)\.env(\.[^/]+)?\.example$' || true)"
+          if [ -n "${forbidden}" ]; then
+            echo "::error::Forbidden secret or local config files detected in PR:"
+            echo "${forbidden}"
+            exit 1
+          fi
+          echo "No forbidden files detected."
+
+      - name: Validate JSON and YAML syntax of changed files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed_files < <(git diff --name-only --diff-filter=AMR "${BASE_SHA}...${HEAD_SHA}")
+          for file in "${changed_files[@]}"; do
+            case "${file}" in
+              *.json)
+                node -e 'const fs = require("node:fs"); JSON.parse(fs.readFileSync(process.argv[1], "utf8"));' "${file}"
+                echo "Valid JSON: ${file}"
+                ;;
+              *.yml|*.yaml)
+                python3 -c 'import sys, yaml; list(yaml.safe_load_all(open(sys.argv[1], encoding="utf-8")))' "${file}"
+                echo "Valid YAML: ${file}"
+                ;;
+            esac
+          done
+
+      - name: Report PR diff size warning
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stats="$(git diff --shortstat "${BASE_SHA}...${HEAD_SHA}")"
+          echo "PR diff stats: ${stats:-no changes}"
+          lines="$(git diff --numstat "${BASE_SHA}...${HEAD_SHA}" | awk '{ add += $1; del += $2 } END { print add + del + 0 }')"
+          if [ "${lines}" -gt 1200 ]; then
+            echo "::warning::Large PR (${lines} changed lines). Consider splitting into smaller, reviewable PRs."
+          fi

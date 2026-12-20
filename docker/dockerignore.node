@@ -1,0 +1,63 @@
+# Enterprise Developer OS — .dockerignore template for Node.js / Next.js / TypeScript
+# Copy to project root as `.dockerignore`
+
+# Version control & CI
+.git
+.gitignore
+.gitattributes
+.github
+
+# Secrets & local environment (NEVER bake into images)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials.json
+service-account*.json
+
+# Dependencies & build caches (rebuilt cleanly inside stages)
+node_modules
+.pnp.*
+.pnpm-store
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+.next
+out
+dist
+build
+coverage
+.turbo
+.cache
+*.tsbuildinfo
+
+# Tests & docs
+__tests__
+tests
+e2e
+playwright-report
+test-results
+*.test.*
+*.spec.*
+docs
+*.md
+!README.md
+
+# Local tooling, editors & OS metadata
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+tmp
+temp
+docker-compose*.yml
+Dockerfile*
+*.Dockerfile

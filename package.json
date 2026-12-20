@@ -1,0 +1,48 @@
+{
+  "name": "developer-os",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise-grade, security-first, AI-native Developer Operating System for full-stack software engineering.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "validate": "node ./scripts/validate-repo.mjs",
+    "validate:links": "node ./scripts/validate-repo.mjs --links",
+    "validate:json": "node ./scripts/validate-repo.mjs --json",
+    "format:check": "prettier --check \"**/*.{json,md,yml,yaml,js,mjs,ts}\"",
+    "format": "prettier --write \"**/*.{json,md,yml,yaml,js,mjs,ts}\"",
+    "lint": "eslint .",
+    "biome:check": "biome check .",
+    "secrets:scan": "gitleaks detect --config .gitleaks.toml --verbose",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@commitlint/cli": "^19.6.0",
+    "@commitlint/config-conventional": "^19.6.0",
+    "eslint": "^9.17.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.11",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  },
+  "keywords": [
+    "developer-os",
+    "ai-engineering",
+    "clean-architecture",
+    "security",
+    "owasp",
+    "mern",
+    "nextjs",
+    "react-native",
+    "php",
+    "threejs",
+    "crm",
+    "erp",
+    "billing"
+  ],
+  "license": "MIT"
+}

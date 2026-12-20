@@ -1,0 +1,105 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Developer OS: Validate Repo (Node)",
+      "type": "shell",
+      "command": "node ./scripts/validate-repo.mjs",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Developer OS: Validate Repo (PowerShell)",
+      "type": "shell",
+      "command": "pwsh -File ./scripts/validate-repo.ps1",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Security: Gitleaks Secret Scan",
+      "type": "shell",
+      "command": "gitleaks detect --source . --config .gitleaks.toml --redact --no-banner",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Security: Semgrep Static Audit",
+      "type": "shell",
+      "command": "semgrep scan --config auto --error",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Security: pnpm Audit (High+)",
+      "type": "shell",
+      "command": "pnpm audit --audit-level=high",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "JS/TS: Lint",
+      "type": "shell",
+      "command": "pnpm lint",
+      "group": "build",
+      "problemMatcher": ["$eslint-stylish"]
+    },
+    {
+      "label": "JS/TS: Typecheck",
+      "type": "shell",
+      "command": "pnpm exec tsc --noEmit",
+      "group": "build",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "JS/TS: Test (Unit)",
+      "type": "shell",
+      "command": "pnpm test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "JS/TS: Build",
+      "type": "shell",
+      "command": "pnpm build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "PHP: Static Analysis (PHPStan)",
+      "type": "shell",
+      "command": "vendor/bin/phpstan analyse --memory-limit=1G",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "PHP: Tests (Pest / PHPUnit)",
+      "type": "shell",
+      "command": "vendor/bin/pest",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: Compose Up (Dev)",
+      "type": "shell",
+      "command": "docker compose up -d --build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: Compose Down",
+      "type": "shell",
+      "command": "docker compose down --remove-orphans",
+      "problemMatcher": []
+    }
+  ]
+}

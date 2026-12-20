@@ -1,0 +1,79 @@
+name: Bug Report
+description: Report a broken workflow, template, script, Dockerfile, config, or rule defect.
+title: "fix(<scope>): "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If this issue is a **security vulnerability**, stop and report it privately via GitHub Security Advisories as described in `SECURITY.md`.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - GitHub Actions / CI (.github/workflows)
+        - Docker / Compose / Nginx (docker/)
+        - Validation / Automation Scripts (scripts/)
+        - AI Contracts / Rules / Prompts (.ai/, AGENTS.md)
+        - Templates / Configs (templates/, tools/)
+        - Documentation / Links
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - High — Blocks CI, builds, or safe adoption
+        - Medium — Broken optional workflow/template with workaround
+        - Low — Minor defect, typo, or broken non-critical link
+    validations:
+      required: true
+
+  - type: input
+    id: paths
+    attributes:
+      label: Affected File Path(s)
+      placeholder: e.g., .github/workflows/validate-repo.yml, docker/node-api.Dockerfile
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run ...
+        2. With config / input ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+      placeholder: Describe what should happen and what actually happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / Environment
+      description: Redact any secrets, tokens, or private URLs before pasting.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission Checks
+      options:
+        - label: I confirmed this does not disclose a live security vulnerability or secret.
+          required: true
+        - label: I searched existing issues to avoid duplicates.
+          required: true

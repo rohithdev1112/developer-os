@@ -1,0 +1,22 @@
+# Cursor Rules — Enterprise Developer OS
+# Single source of truth: AGENTS.md
+# Modular rules live in .cursor/rules/*.mdc
+
+Read and strictly enforce `AGENTS.md` before proposing plans or modifying code.
+
+## Non-Negotiable Core Gates
+1. Strict typing: TypeScript (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, no `any`); PHP 8.3+ (`declare(strict_types=1);`, explicit parameter/return/property types).
+2. Security by default: OWASP Top 10, OWASP API Top 10, OWASP ASVS L2. Parameterized queries only, server-side RBAC/ABAC + tenant isolation + ownership checks on every private read/mutation, Argon2id/bcrypt>=12 passwords, no secrets in code, safe output encoding.
+3. Clean Architecture & SOLID: Domain logic stays decoupled from HTTP transport, ORMs, and UI components. Validate every external boundary with Zod/FormRequest/DTO schemas.
+4. Financial & Multi-Tenant invariants: Integer minor units or `NUMERIC`/`DECIMAL` only (never floats); double-entry immutable ledger for posted entries; `Idempotency-Key` on payment/invoice mutations; tenant scoping on every query, cache key, storage path, and queue job.
+5. Production-ready only: No stubs, no silent `catch {}`, no floating promises, no `console.log` in production code, no unverified claims.
+6. Database & API: Expand-contract zero-downtime migrations, DB-level constraints & indexes, RFC 9457 Problem Details error payloads, keyset cursor pagination.
+7. Frontend, Mobile, 3D: All 4 UI states (loading/empty/error/success), WCAG 2.2 AA, `prefers-reduced-motion`, GPU-composited motion (`transform`/`opacity`), RN `SecureStore`/`FlashList`/safe areas, Three.js/R3F disposal + DPR cap + non-WebGL fallback.
+8. Verify empirically: Run lint, typecheck, tests, build, and `node ./scripts/validate-repo.mjs` where applicable.
+
+## Precedence
+1. Direct user instruction (unless unsafe/insecure)
+2. Project-local `AGENTS.md` / ADRs
+3. `.ai/security/*` and `.ai/rules/security.md`
+4. Stack-specific `.ai/rules/*` and `.cursor/rules/*.mdc`
+5. `.ai/standards/*` and `.ai/architecture/*`

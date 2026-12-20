@@ -1,0 +1,22 @@
+---
+description: PHP 8.3+, PER-CS 2.0/PSR-12, Laravel modular architecture, PDO security, PHPStan max, and PHPUnit/Pest rules.
+globs: "**/*.{php,phtml,blade.php}"
+alwaysApply: false
+---
+
+# PHP 8.3+ & Laravel Standards
+
+Load `.ai/php/README.md`, `.ai/php/php-8-standards.md`, `.ai/php/laravel-architecture.md`, and `.ai/php/pdo-security.md`.
+
+## Language & Typing
+- Every PHP file MUST begin with `declare(strict_types=1);`.
+- Follow PER-CS 2.0 / PSR-12. Use native parameter, return, and property types, `readonly` DTOs, constructor property promotion, backed enums, and exhaustive `match`.
+- Mark secret params with `#[\SensitiveParameter]`. Use integer minor units or `brick/money`/BCMath for currency.
+- Pass PHPStan `level: max` (or level 8+ minimum) and Pest/PHPUnit with strict flags on PostgreSQL/MySQL parity (never SQLite for PG/MySQL-specific tests).
+
+## Security & Architecture
+- PDO: `ERRMODE_EXCEPTION`, `EMULATE_PREPARES => false`, strict bound parameters, allow-listed identifiers/`ORDER BY`.
+- Laravel: `Model::shouldBeStrict()`, `DB::prohibitDestructiveCommands()` in prod, FormRequest -> typed DTO -> Action -> API Resource.
+- Passwords via `password_hash($pw, PASSWORD_ARGON2ID)` / `password_verify()`. Never `md5`/`sha1`/`eval`/`unserialize` on untrusted data.
+- Blade: `{{ $var }}` escaped by default; avoid `{!! ... !!}` unless strictly sanitized.
+- Queues: idempotent jobs, `afterCommit`, bounded retries/timeouts, DLQ visibility.

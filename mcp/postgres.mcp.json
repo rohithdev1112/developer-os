@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "postgres-readonly": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${env:POSTGRES_READONLY_URL}"
+      ],
+      "env": {
+        "PGAPPNAME": "developer-os-mcp-readonly",
+        "PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=2000"
+      }
+    }
+  }
+}

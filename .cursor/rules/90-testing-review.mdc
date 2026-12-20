@@ -1,0 +1,19 @@
+---
+description: Testing standards, code review severity rubric, and PR merge gates across TS, PHP, RN, DB, and security.
+globs: "**/*.{test,spec}.{ts,tsx,js,jsx,php}"
+alwaysApply: false
+---
+
+# Testing & Code Review Standards
+
+Load `.ai/testing/README.md`, `.ai/standards/testing-standards.md`, and `.ai/reviews/pr-review.md`.
+
+## Testing Rules
+- Follow the testing trophy: focused unit tests for domain logic/money/state machines, real DB/Redis integration tests (Testcontainers / PG/MySQL parity), API contract tests, and lean Playwright/Maestro E2E critical paths.
+- Always test negative authorization & cross-tenant isolation paths (BOLA/IDOR), idempotency replays, webhook signature failures, and concurrent race conditions on financial/inventory mutations.
+- Keep tests deterministic (injected clocks, fixed seeds, isolated transactions/schemas, zero `sleep` waits).
+- Use accessible queries (`getByRole`, `getByLabelText`) in RTL/Playwright. Never test private implementation details.
+
+## Review Rubric
+Classify findings strictly as `BLOCKER`, `HIGH`, `MEDIUM`, `LOW`, or `NIT` with `file:line`, failure/exploit scenario, and exact fix.
+Priority order: Security/Tenant Isolation -> Correctness/Money/Concurrency -> DB/Performance -> Architecture/Maintainability -> Tests.

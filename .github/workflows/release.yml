@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing SemVer tag to release (e.g., v1.0.0)"
+        required: true
+        type: string
+      draft:
+        description: "Create release as draft"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Validate & Publish Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate SemVer release tag
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid SemVer tag: ${RELEASE_TAG}. Expected vMAJOR.MINOR.PATCH[-prerelease]."
+            exit 1
+          fi
+          echo "RELEASE_TAG=${RELEASE_TAG}" >> "${GITHUB_ENV}"
+
+      - name: Setup Node.js 22
+        # Pin to full 40-char commit SHA in production
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Run repository integrity validation
+        run: node ./scripts/validate-repo.mjs
+
+      - name: Run Gitleaks secret scan
+        # Pin to full 40-char commit SHA in production
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: ".gitleaks.toml"
+
+      - name: Build release archive and SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist-release
+          git archive --format=tar.gz --prefix="developer-os-${RELEASE_TAG}/" -o "dist-release/developer-os-${RELEASE_TAG}.tar.gz" "${RELEASE_TAG}"
+          (cd dist-release && sha256sum "developer-os-${RELEASE_TAG}.tar.gz" > "developer-os-${RELEASE_TAG}.sha256")
+          cat "dist-release/developer-os-${RELEASE_TAG}.sha256"
+
+      - name: Attest build provenance
+        # Pin to full 40-char commit SHA in production
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist-release/developer-os-${{ env.RELEASE_TAG }}.tar.gz"
+
+      - name: Create GitHub Release
+        # Pin to full 40-char commit SHA in production
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft || false }}
+          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
+          generate_release_notes: true
+          files: |
+            dist-release/developer-os-${{ env.RELEASE_TAG }}.tar.gz
+            dist-release/developer-os-${{ env.RELEASE_TAG }}.sha256

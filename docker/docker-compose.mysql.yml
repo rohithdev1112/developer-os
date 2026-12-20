@@ -1,0 +1,52 @@
+# Enterprise Developer OS — Standalone Hardened MySQL 8.4 Service
+# Usage: docker compose -f docker/docker-compose.mysql.yml up -d
+# Provide MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, and MYSQL_ROOT_PASSWORD via `.env`.
+name: developer-os-mysql
+
+services:
+  mysql:
+    # Pin to immutable digest in production (mysql:8.4@sha256:...)
+    image: mysql:8.4
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    cap_add:
+      - "CHOWN"
+      - "DAC_OVERRIDE"
+      - "FOWNER"
+      - "SETGID"
+      - "SETUID"
+    environment:
+      MYSQL_DATABASE: "${MYSQL_DATABASE:?set MYSQL_DATABASE in .env}"
+      MYSQL_USER: "${MYSQL_USER:?set MYSQL_USER in .env}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}"
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+      - "--skip-name-resolve"
+      - "--local-infile=0"
+      - "--symbolic-links=0"
+      - "--slow-query-log=1"
+      - "--long-query-time=1"
+      - "--max-connections=150"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"${MYSQL_ROOT_PASSWORD}\" mysqladmin ping -h 127.0.0.1 -u root --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+
+volumes:
+  mysql_data:

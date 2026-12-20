@@ -1,0 +1,17 @@
+---
+description: Three.js, React Three Fiber (R3F), GLTF/KTX2 pipelines, disposal lifecycle, shaders, and WebGL performance rules.
+globs: "**/{scene,three,3d,canvas,shaders}/**/*.{tsx,ts,glsl,vert,frag}"
+alwaysApply: false
+---
+
+# Three.js & React Three Fiber (R3F)
+
+Load `.ai/three-d/README.md`, `.ai/three-d/r3f-architecture.md`, `.ai/three-d/scene-graph-lifecycle.md`, and `.ai/three-d/performance.md`.
+
+## Production Gates
+- Lazy-load `<Canvas>` with SSR disabled (`dynamic(..., { ssr: false })`) inside an ErrorBoundary and provide a non-WebGL static fallback.
+- Handle `webglcontextlost` / `webglcontextrestored` cleanly.
+- Cap DPR (`dpr={[1, 2]}`), use `frameloop="demand"` for mostly static scenes, and respect `prefers-reduced-motion`.
+- **Zero allocation in `useFrame`:** never call `setState`, `new THREE.Vector3()`, or create materials/geometries inside render loops. Always clamp `delta` (`Math.min(delta, 0.05)`).
+- Dispose all manually created geometries, materials, textures, and render targets on unmount.
+- Use GLB + Draco/Meshopt + KTX2 textures; use `InstancedMesh`/`BatchedMesh` for repeated meshes; stay within draw-call (<100 desktop / <50 mobile) and VRAM budgets.

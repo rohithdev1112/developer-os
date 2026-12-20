@@ -1,0 +1,161 @@
+name: Docker Build & Validation
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "docker/**"
+      - ".github/workflows/docker-build.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "docker/**"
+      - ".github/workflows/docker-build.yml"
+  workflow_dispatch:
+    inputs:
+      build_image:
+        description: "Optional Dockerfile in docker/ to build and scan (requires app source context)"
+        required: false
+        type: choice
+        options:
+          - "none"
+          - "node-api.Dockerfile"
+          - "nextjs.Dockerfile"
+          - "php-fpm.Dockerfile"
+        default: "none"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hadolint:
+    name: Hadolint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Lint node-api.Dockerfile
+        # Pin to full 40-char commit SHA in production
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: "docker/node-api.Dockerfile"
+          failure-threshold: "warning"
+
+      - name: Lint nextjs.Dockerfile
+        # Pin to full 40-char commit SHA in production
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: "docker/nextjs.Dockerfile"
+          failure-threshold: "warning"
+
+      - name: Lint php-fpm.Dockerfile
+        # Pin to full 40-char commit SHA in production
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: "docker/php-fpm.Dockerfile"
+          failure-threshold: "warning"
+
+  validate-compose:
+    name: Validate Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Safe CI-only interpolation values so `docker compose config` validates syntax
+      NODE_ENV: "production"
+      APP_PORT: "3000"
+      API_PORT: "4000"
+      NGINX_HTTP_PORT: "8080"
+      NGINX_HTTPS_PORT: "8443"
+      POSTGRES_DB: "app_db"
+      POSTGRES_USER: "app_user"
+      POSTGRES_PASSWORD: "CHANGE_ME_CI_ONLY"
+      POSTGRES_PORT: "5432"
+      MYSQL_DATABASE: "app_db"
+      MYSQL_USER: "app_user"
+      MYSQL_PASSWORD: "CHANGE_ME_CI_ONLY"
+      MYSQL_ROOT_PASSWORD: "CHANGE_ME_CI_ONLY"
+      MYSQL_PORT: "3306"
+      MONGO_INITDB_ROOT_USERNAME: "app_admin"
+      MONGO_INITDB_ROOT_PASSWORD: "CHANGE_ME_CI_ONLY"
+      MONGO_DB: "app_db"
+      MONGO_PORT: "27017"
+      REDIS_PASSWORD: "CHANGE_ME_CI_ONLY"
+      REDIS_PORT: "6379"
+      JWT_SECRET: "CHANGE_ME_CI_ONLY"
+      APP_KEY: "CHANGE_ME_CI_ONLY"
+      NEXT_PUBLIC_APP_URL: "https://example.com"
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate all Docker Compose blueprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compose_file in docker/docker-compose.*.yml; do
+            echo "Validating ${compose_file}..."
+            docker compose -f "${compose_file}" config --quiet
+          done
+          echo "All Compose files validated successfully."
+
+  build-and-scan:
+    name: Build & Scan Image
+    if: github.event_name == 'workflow_dispatch' && inputs.build_image != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        # Pin to full 40-char commit SHA in production
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build target image locally (no push)
+        # Pin to full 40-char commit SHA in production
+        uses: docker/build-push-action@v6
+        with:
+          context: "."
+          file: docker/${{ inputs.build_image }}
+          push: false
+          load: true
+          tags: "developer-os/local-check:ci"
+          cache-from: "type=gha"
+          cache-to: "type=gha,mode=max"
+
+      - name: Scan built image with Trivy
+        # Pin to full 40-char commit SHA in production
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "developer-os/local-check:ci"
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+          exit-code: "1"
+          format: "sarif"
+          output: "trivy-image.sarif"
+
+      - name: Upload Trivy image SARIF report
+        if: always() && hashFiles('trivy-image.sarif') != ''
+        # Pin to full 40-char commit SHA in production
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: "trivy-image.sarif"
+          category: "trivy-image"

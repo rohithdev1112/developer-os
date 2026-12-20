@@ -1,0 +1,27 @@
+---
+description: Universal Developer OS core engineering contract, Clean Architecture, SOLID, and execution loop.
+globs:
+alwaysApply: true
+---
+
+# Core Engineering Contract
+
+Follow [AGENTS.md](../../AGENTS.md) as the canonical source of truth.
+
+## Execution Loop
+1. **Read before writing:** Inspect target modules, adjacent tests, configs, and matching `.ai/rules/*`.
+2. **Plan multi-file changes:** Identify affected boundaries, data/API contracts, failure modes, security risks, and verification commands.
+3. **Minimal surgical diffs:** Change only what the task requires; avoid speculative refactors or formatting churn.
+4. **Zero hallucinated APIs:** Verify imports, scripts, env vars, DB columns, and package versions against actual repo files.
+5. **Verify empirically:** Execute lint, typecheck, test, and build commands; report exact output and any unverified gaps.
+
+## Architecture & Quality Gates
+- Enforce Clean Architecture dependency direction: `domain <- application <- infrastructure/presentation`.
+- Apply SOLID pragmatically; extract ports/interfaces at module, external service, and persistence boundaries.
+- Validate all external inputs at system boundaries (`Zod`, `Valibot`, PHP `FormRequest`/DTO).
+- Strict TypeScript: zero `any`, zero unjustified `@ts-ignore`, zero floating promises, zero empty `catch {}`.
+- Never duplicate business logic across controllers, UI components, or jobs.
+- Keep functions cohesive and shallowly nested; use typed domain errors mapped cleanly to RFC 9457 responses.
+
+## Forbidden Patterns
+Load `.ai/memory/forbidden-patterns.md` before writing production code. Never ship demo shortcuts, stub handlers, commented-out dead code, or unpaginated unbounded queries.

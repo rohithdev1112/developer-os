@@ -1,0 +1,88 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "check:typecheck",
+      "type": "shell",
+      "command": "pnpm exec tsc --noEmit",
+      "group": "build",
+      "problemMatcher": ["$tsc"],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "check:lint",
+      "type": "shell",
+      "command": "pnpm run lint",
+      "group": "test",
+      "problemMatcher": ["$eslint-stylish"],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "check:format",
+      "type": "shell",
+      "command": "pnpm run format:check",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "test:unit",
+      "type": "shell",
+      "command": "pnpm run test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "build:app",
+      "type": "shell",
+      "command": "pnpm run build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "security:secrets",
+      "type": "shell",
+      "command": "gitleaks detect --config .gitleaks.toml --verbose",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "security:audit-deps",
+      "type": "shell",
+      "command": "pnpm audit --audit-level=high",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "php:analyse",
+      "type": "shell",
+      "command": "vendor/bin/phpstan analyse --memory-limit=1G",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "verify:all",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "check:typecheck",
+        "check:lint",
+        "check:format",
+        "test:unit",
+        "security:secrets"
+      ],
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

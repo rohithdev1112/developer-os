@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "developerOsRef": "main",
+  "project": {
+    "name": "<PROJECT_NAME>",
+    "domain": "<erp|crm|billing|saas|website|landing-page|mobile|three-d>",
+    "tenancyModel": "<single-tenant|pool-rls|bridge-schema|silo-db>"
+  },
+  "primaryContract": "AGENTS.md",
+  "adapters": [
+    "CLAUDE.md",
+    "GEMINI.md",
+    "COPILOT.md",
+    "CURSOR.md",
+    "WINDSURF.md",
+    "ROO.md",
+    "CLINE.md"
+  ],
+  "activeContexts": [
+    ".ai/contexts/<STACK>.md"
+  ],
+  "activeMemory": [
+    ".ai/memory/project-standards.md",
+    ".ai/memory/forbidden-patterns.md"
+  ],
+  "skills": {
+    "mode": "external-registry",
+    "registry": ".ai/skills/registry.json",
+    "loader": ".ai/skills/load-skill.mjs",
+    "copyExternalSkills": false
+  },
+  "mcp": {
+    "config": "mcp/mcp.json",
+    "policy": "mcp/security-policy.md",
+    "defaultEnabled": false
+  },
+  "verification": {
+    "repoValidator": "node ./scripts/validate-repo.mjs",
+    "secretScan": "gitleaks detect --config .gitleaks.toml --verbose"
+  }
+}

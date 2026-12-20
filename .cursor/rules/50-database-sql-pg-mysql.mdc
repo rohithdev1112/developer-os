@@ -1,0 +1,21 @@
+---
+description: PostgreSQL 16/17, MySQL 8.x, MongoDB 7+, SQL migrations, indexing, RLS, transactions, and double-entry ledgers.
+globs: "**/*.{sql,prisma,mongo.js}"
+alwaysApply: false
+---
+
+# Database: PostgreSQL, MySQL & MongoDB
+
+Load `.ai/database/schema-design.md`, `.ai/database/postgresql.md`, `.ai/database/mysql.md`, `.ai/database/mongodb.md`, and `.ai/database/migrations.md`.
+
+## Schema & Migrations
+- Use explicit DB constraints: `NOT NULL`, `UNIQUE`, `FOREIGN KEY`, `CHECK`.
+- Use composite `(tenant_id, id)` FKs and `ENABLE` + `FORCE ROW LEVEL SECURITY` for multi-tenant PostgreSQL tables.
+- Follow zero-downtime 4-phase expand-contract migrations with `lock_timeout` and `statement_timeout`.
+- PostgreSQL: `CREATE INDEX CONCURRENTLY`, `NOT VALID` -> `VALIDATE CONSTRAINT`. MySQL: online DDL / `gh-ost` for large alters, `utf8mb4`, `BINARY(16)` UUID PKs, `DATETIME(6)`.
+- Never run destructive drops or irreversible migrations in a single deploy.
+
+## Query, Transaction & Ledger Rules
+- Never use `SELECT *`. Index every FK, tenant predicate, and ESR composite sort/filter path. Verify hot queries with `EXPLAIN (ANALYZE, BUFFERS)`.
+- Order row locks canonically (`ORDER BY id ASC`) to prevent deadlocks; retry transient serialization/deadlock errors (`40001`, `40P01`, `1213`).
+- Billing/ERP ledgers: immutable append-only postings (`UPDATE`/`DELETE` blocked), integer minor units or `NUMERIC(19,4)`, deferred zero-sum balance trigger.

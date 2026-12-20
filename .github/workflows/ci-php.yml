@@ -1,0 +1,113 @@
+name: CI — PHP 8.3+ / Laravel
+
+# Reusable workflow for derived PHP 8.3+ / Laravel repositories.
+# Invoke via `uses: ./.github/workflows/ci-php.yml` in a project repo.
+on:
+  workflow_call:
+    inputs:
+      php-version:
+        description: "PHP version"
+        required: false
+        type: string
+        default: "8.3"
+      working-directory:
+        description: "Directory containing composer.json"
+        required: false
+        type: string
+        default: "."
+  workflow_dispatch:
+    inputs:
+      php-version:
+        description: "PHP version"
+        required: false
+        type: string
+        default: "8.3"
+      working-directory:
+        description: "Directory containing composer.json"
+        required: false
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-verify:
+    name: PHP Quality, Static Analysis & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    env:
+      APP_ENV: "testing"
+    steps:
+      - name: Checkout repository
+        # Pin to full 40-char commit SHA in production
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        # Pin to full 40-char commit SHA in production
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php-version }}
+          extensions: "mbstring, intl, bcmath, pdo_sqlite, sqlite3, xml, curl, zip"
+          coverage: "none"
+          tools: "composer:v2"
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict --no-interaction
+
+      - name: Install locked Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+
+      - name: Lint PHP syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -path ./vendor -prune -o -name '*.php' -print0 | xargs -0 -r -n 1 php -l
+
+      - name: Code style check (Pint or PHP-CS-Fixer)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -x "vendor/bin/pint" ]; then
+            vendor/bin/pint --test
+          elif [ -x "vendor/bin/php-cs-fixer" ]; then
+            vendor/bin/php-cs-fixer fix --dry-run --diff
+          else
+            echo "No code style tool installed; skipping."
+          fi
+
+      - name: Static analysis (PHPStan or Psalm)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -x "vendor/bin/phpstan" ]; then
+            vendor/bin/phpstan analyse --no-progress
+          elif [ -x "vendor/bin/psalm" ]; then
+            vendor/bin/psalm --no-progress
+          else
+            echo "No static analysis tool installed; skipping."
+          fi
+
+      - name: Run tests (Pest or PHPUnit)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -x "vendor/bin/pest" ]; then
+            vendor/bin/pest --ci
+          elif [ -x "vendor/bin/phpunit" ]; then
+            vendor/bin/phpunit
+          else
+            echo "No test runner installed; skipping."
+          fi
+
+      - name: Security audit locked dependencies
+        run: composer audit --locked --no-interaction
