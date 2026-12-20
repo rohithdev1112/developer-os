@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registryVersion": "1.0.0",
+  "baseContract": "../../AGENTS.md",
+  "description": "Machine-readable registry of the 10 supported AI coding agents in Developer OS, mapping adapter files, rule surfaces, MCP capabilities, primary uses, and fallback routing.",
+  "agents": [
+    {
+      "id": "gemini",
+      "name": "Gemini CLI & Antigravity",
+      "adapterFile": "../../GEMINI.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "GEMINI.md"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Large-context codebase analysis, multi-file architecture synthesis, structured reviews, and artifact-backed planning.",
+      "fallbackAgent": "claude-code"
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "adapterFile": "../../CLAUDE.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".mcp.json"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Deep multi-file implementation, complex debugging, test-driven refactoring, and security-sensitive code reviews.",
+      "fallbackAgent": "gemini"
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot Agent",
+      "adapterFile": "../../COPILOT.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "COPILOT.md",
+        ".github/copilot-instructions.md",
+        ".vscode/mcp.json"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "VS Code inline completion, workspace agent tasks, PR review assistance, and GitHub-integrated workflows.",
+      "fallbackAgent": "cursor"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "adapterFile": "../../CURSOR.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "CURSOR.md",
+        ".cursorrules",
+        ".cursor/rules"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Interactive IDE editing, scoped multi-file Composer edits, and fast iterative frontend/backend development.",
+      "fallbackAgent": "windsurf"
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "adapterFile": "../../WINDSURF.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "WINDSURF.md",
+        ".windsurfrules",
+        ".windsurf/rules"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Flow-based Cascade editing, multi-step workspace navigation, and iterative feature delivery in IDE.",
+      "fallbackAgent": "cursor"
+    },
+    {
+      "id": "roo-code",
+      "name": "Roo Code",
+      "adapterFile": "../../ROO.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "ROO.md",
+        ".roorules",
+        ".roo/rules",
+        ".roo/rules-architect",
+        ".roo/rules-code",
+        ".roo/rules-debug"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Mode-separated agentic workflows (Architect, Code, Debug) inside VS Code with explicit tool approval gates.",
+      "fallbackAgent": "cline"
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "adapterFile": "../../CLINE.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "CLINE.md",
+        ".clinerules",
+        ".cline/rules"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Human-in-the-loop autonomous VS Code editing, terminal verification loops, and browser/UI checks.",
+      "fallbackAgent": "roo-code"
+    },
+    {
+      "id": "codex-cli",
+      "name": "OpenAI Codex CLI",
+      "adapterFile": "../../CODEX.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "CODEX.md",
+        "~/.codex/config.toml"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Sandboxed terminal-native editing, automated patch generation, and CI-friendly shell verification workflows.",
+      "fallbackAgent": "claude-code"
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "adapterFile": "../../AIDER.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "AIDER.md",
+        ".aider.conf.yml",
+        ".aiderignore"
+      ],
+      "mcpSupport": "none",
+      "primaryUse": "Git-aware terminal pair programming, focused minimal-diff edits, and Architect/Editor model pairing.",
+      "fallbackAgent": "codex-cli"
+    },
+    {
+      "id": "continue",
+      "name": "Continue.dev",
+      "adapterFile": "../../CONTINUE.md",
+      "ruleSurface": [
+        "AGENTS.md",
+        "CONTINUE.md",
+        ".continue/config.yaml"
+      ],
+      "mcpSupport": "full",
+      "primaryUse": "Vendor-neutral IDE autocomplete and chat with bring-your-own-model (BYOM) or local LLM endpoints.",
+      "fallbackAgent": "copilot"
+    }
+  ]
+}

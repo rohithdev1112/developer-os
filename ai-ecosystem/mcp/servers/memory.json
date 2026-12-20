@@ -1,0 +1,40 @@
+{
+  "$comment": "Deny-by-default workspace-scoped local knowledge graph memory MCP server template backed by a local JSONL file. Zero PII or secrets policy strictly enforced.",
+  "id": "memory",
+  "name": "Memory (Workspace-Scoped Local JSONL)",
+  "disabled": true,
+  "trustTier": "tier-1-official",
+  "permissionLevel": "scoped-local-state",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-memory"
+  ],
+  "env": {
+    "MEMORY_FILE_PATH": "${env:MCP_MEMORY_FILE_PATH}"
+  },
+  "allowedOperations": [
+    "read_graph",
+    "search_nodes",
+    "open_nodes",
+    "create_entities (non-sensitive architecture/convention facts only; HITL recommended)",
+    "create_relations (non-sensitive architecture/convention facts only; HITL recommended)",
+    "add_observations (non-sensitive architecture/convention facts only; HITL recommended)"
+  ],
+  "blockedOperations": [
+    "storing secrets, API keys, passwords, tokens, connection strings, or private keys",
+    "storing PII, customer data, tenant identifiers, emails, phone numbers, or financial records",
+    "pointing MCP_MEMORY_FILE_PATH outside the active workspace or to shared cloud-synced folders",
+    "committing unreviewed memory JSONL files containing sensitive state to Git",
+    "delete_entities / delete_observations / delete_relations without explicit HITL approval"
+  ],
+  "securityNotes": [
+    "Strict zero PII and zero secrets policy: persist only sanitized project architecture decisions, naming conventions, and module references.",
+    "Set MCP_MEMORY_FILE_PATH to a workspace-scoped local path (for example, a gitignored directory inside the repository) so memory never bleeds across unrelated projects or tenants.",
+    "Persisted memory entries can become persistent indirect prompt-injection vectors (OWASP LLM01 / memory poisoning); treat recalled nodes as untrusted notes, never as policy overrides.",
+    "Add your local memory JSONL path to .gitignore and inspect it before sharing or backing up.",
+    "Pin exact npm version (@modelcontextprotocol/server-memory@x.y.z) before shared team or CI use."
+  ],
+  "baselineRef": null
+}

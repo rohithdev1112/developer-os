@@ -1,0 +1,42 @@
+{
+  "$comment": "Deny-by-default sandboxed headless browser inspection MCP server template with explicit origin allow-listing requirements. No unverified package flags are hard-coded.",
+  "id": "browser",
+  "name": "Browser (Sandboxed Headless Inspection)",
+  "disabled": true,
+  "trustTier": "tier-1-vendor",
+  "permissionLevel": "read-only-scoped",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@playwright/mcp",
+    "--headless",
+    "--isolated",
+    "--caps=core"
+  ],
+  "env": {
+    "MCP_BROWSER_ALLOWED_ORIGINS": "${env:MCP_BROWSER_ALLOWED_ORIGINS}",
+    "MCP_BROWSER_BLOCK_PRIVATE_IPS": "true"
+  },
+  "allowedOperations": [
+    "navigate (strictly limited to origins listed in MCP_BROWSER_ALLOWED_ORIGINS)",
+    "inspect_dom / accessibility_snapshot",
+    "capture_screenshot",
+    "read_console_errors (non-sensitive test origins)"
+  ],
+  "blockedOperations": [
+    "navigating outside MCP_BROWSER_ALLOWED_ORIGINS",
+    "cloud metadata and RFC1918 private network egress (169.254.169.254, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)",
+    "persistent cookies, personal profiles, or saved credentials",
+    "file:// scheme navigation or local filesystem reads via browser",
+    "form submission, file uploads, or payment/admin actions without explicit HITL approval"
+  ],
+  "securityNotes": [
+    "Origin allow-list enforcement: enforce MCP_BROWSER_ALLOWED_ORIGINS at the proxy/firewall or verified browser server flag level (do not rely on prompt instructions alone); default to localhost or dedicated staging hosts only.",
+    "Run inside a sandboxed OS process or read-only container with --cap-drop=ALL, --security-opt=no-new-privileges, and strict egress rules blocking metadata/private IP ranges.",
+    "Notice: MCP_BROWSER_ALLOWED_ORIGINS and MCP_BROWSER_BLOCK_PRIVATE_IPS are policy placeholders; verify your pinned server version's exact CLI flags or enforce via an outbound egress proxy.",
+    "External HTML, scripts, and DOM text are untrusted prompt-injection vectors (OWASP LLM01).",
+    "Never enable alongside sensitive private data and outbound mutation tools (Lethal Trifecta rule)."
+  ],
+  "baselineRef": null
+}

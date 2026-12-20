@@ -1,0 +1,47 @@
+{
+  "$comment": "Deny-by-default least-privilege GitHub MCP server template using a repo-scoped fine-grained PAT. Pin exact version or container digest before team/CI use.",
+  "id": "github",
+  "name": "GitHub (Least-Privilege Repo Scope)",
+  "disabled": true,
+  "trustTier": "tier-1-official",
+  "permissionLevel": "read-only-scoped",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-github"
+  ],
+  "env": {
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+  },
+  "allowedOperations": [
+    "get_file_contents",
+    "list_issues",
+    "get_issue",
+    "list_pull_requests",
+    "get_pull_request",
+    "get_pull_request_files",
+    "search_code",
+    "search_issues"
+  ],
+  "blockedOperations": [
+    "delete_repository",
+    "merge_pull_request",
+    "force_push",
+    "update_repository_settings",
+    "read_repository_secrets",
+    "org_admin_operations",
+    "create_issue (requires explicit HITL approval)",
+    "add_issue_comment (requires explicit HITL approval)",
+    "create_pull_request (requires explicit HITL approval)",
+    "create_pull_request_review (requires explicit HITL approval)"
+  ],
+  "securityNotes": [
+    "Use a fine-grained PAT restricted to selected repositories only with Contents: Read, Issues: Read, Pull requests: Read, Metadata: Read and expiry <= 90 days.",
+    "Notice: root baseline mcp/github.mcp.json references GITHUB_MCP_TOKEN; align your local environment variable to GITHUB_PERSONAL_ACCESS_TOKEN when adopting this template.",
+    "Consider the actively maintained official github/github-mcp-server (Go/Docker) digest-pinned image when pinning for production teams.",
+    "GitHub issue bodies, PR comments, and code search results are untrusted external inputs (OWASP LLM01); never auto-chain reads into write/mutation tools (Lethal Trifecta rule).",
+    "Never commit tokens or grant All-repositories / org-admin scopes."
+  ],
+  "baselineRef": "../../../mcp/github.mcp.json"
+}

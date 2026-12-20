@@ -1,0 +1,44 @@
+{
+  "$comment": "Deny-by-default read-only PostgreSQL MCP server template enforcing read-only transactions and timeouts at both role and session layers.",
+  "id": "postgresql",
+  "name": "PostgreSQL (Read-Only Role)",
+  "disabled": true,
+  "trustTier": "tier-1-official",
+  "permissionLevel": "read-only",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-postgres",
+    "${env:MCP_POSTGRES_READONLY_URL}"
+  ],
+  "env": {
+    "PGAPPNAME": "developer-os-mcp-readonly",
+    "PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=2000"
+  },
+  "allowedOperations": [
+    "query (SELECT and non-mutating EXPLAIN only on approved non-PII dev/staging views)"
+  ],
+  "blockedOperations": [
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "DROP",
+    "ALTER",
+    "TRUNCATE",
+    "GRANT",
+    "REVOKE",
+    "COPY",
+    "CREATE ROLE / SUPERUSER operations",
+    "EXPLAIN ANALYZE on mutating CTEs",
+    "connections to production primary write databases"
+  ],
+  "securityNotes": [
+    "Connect exclusively with a dedicated mcp_readonly role: NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION with default_transaction_read_only = on, statement_timeout = '5s', lock_timeout = '2s', and idle_in_transaction_session_timeout = '10s'.",
+    "Never grant BYPASSRLS; enforce tenant Row-Level Security and exclude PII/secret columns (password_hash, api_keys, tokens, ssn) via column-level grants or masked read-only views.",
+    "Notice: root baseline mcp/postgres.mcp.json references POSTGRES_READONLY_URL; inject the URI via MCP_POSTGRES_READONLY_URL with TLS (sslmode=require) and never embed raw credentials in JSON.",
+    "Treat all returned database rows as untrusted data (OWASP LLM01) and avoid combining DB reads with outbound mutation tools.",
+    "Verify active maintenance status and pin exact package version or container digest before production team adoption."
+  ],
+  "baselineRef": "../../../mcp/postgres.mcp.json"
+}

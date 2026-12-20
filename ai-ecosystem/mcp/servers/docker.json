@@ -1,0 +1,42 @@
+{
+  "$comment": "Deny-by-default read-only Docker inspection MCP server template. Operator must supply a reviewed, pinned Docker MCP server binary via MCP_DOCKER_SERVER_BIN before enabling.",
+  "id": "docker",
+  "name": "Docker (Read-Only Inspection)",
+  "disabled": true,
+  "trustTier": "tier-2-community",
+  "permissionLevel": "read-only-scoped",
+  "transport": "stdio",
+  "command": "${env:MCP_DOCKER_SERVER_BIN}",
+  "args": [
+    "--read-only"
+  ],
+  "env": {
+    "DOCKER_HOST": "${env:MCP_DOCKER_HOST}",
+    "MCP_DOCKER_READ_ONLY": "true"
+  },
+  "allowedOperations": [
+    "docker_ps (list containers)",
+    "docker_inspect (inspect container/image/network metadata with secret env redaction)",
+    "docker_logs (bounded tail of container stdout/stderr)",
+    "docker_images (list local images)",
+    "docker_stats (read-only resource usage snapshot)"
+  ],
+  "blockedOperations": [
+    "docker_exec (disabled — arbitrary command execution risk)",
+    "docker_rm / container deletion (disabled)",
+    "docker_rmi / image deletion (disabled)",
+    "docker_prune / system/volume/builder prune (disabled)",
+    "docker_run / docker_create (disabled — privileged mount/escape risk)",
+    "docker_stop / docker_kill / docker_restart (disabled)",
+    "docker_cp / host filesystem bind-mount inspection (disabled)",
+    "exposing raw unproxied /var/run/docker.sock with write access"
+  ],
+  "securityNotes": [
+    "Never mount a writable Docker socket to an AI agent; route MCP_DOCKER_HOST through a read-only socket proxy allowing only containers/json, inspect, logs, and images read endpoints.",
+    "Container inspect output and logs frequently contain secrets or tokens; ensure redaction/masking before exposing output to agent context.",
+    "Prune, rm, exec, run, stop, and privileged operations are strictly prohibited by default because Docker control-plane write access is equivalent to host root.",
+    "No single unpinned community Docker MCP package is hard-coded here; review, verify digest/signature, and set MCP_DOCKER_SERVER_BIN to an audited binary or Docker MCP Gateway.",
+    "Treat container logs and metadata as untrusted data (OWASP LLM01)."
+  ],
+  "baselineRef": null
+}

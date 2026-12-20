@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "manifestVersion": "1.0.0",
+  "id": "<server-id>",
+  "name": "<Human Readable Server Name>",
+  "description": "<Single-sentence summary of what this MCP server accesses and why it is needed>",
+  "version": "<PINNED_SEMVER_OR_DIGEST>",
+  "maintainer": "<team-or-vendor-owner>",
+  "trustTier": "tier-3",
+  "transport": "stdio",
+  "defaultEnabled": false,
+  "runtime": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "<SCOPE>/<PACKAGE>@<PINNED_VERSION>"
+    ],
+    "containerDigest": "<REGISTRY>/<IMAGE>@sha256:<DIGEST>",
+    "startupTimeoutSeconds": 20,
+    "toolTimeoutSeconds": 30
+  },
+  "capabilities": {
+    "tools": {
+      "declaredCount": 0,
+      "maxBudget": 12,
+      "readOnly": [],
+      "scopedWrite": [],
+      "hitlApprovalRequired": [],
+      "explicitlyDisabled": []
+    },
+    "resources": {
+      "supported": false,
+      "uriPrefixes": []
+    },
+    "prompts": {
+      "supported": false
+    }
+  },
+  "permissions": {
+    "defaultTier": "read-only",
+    "resourceScope": "<workspace-subdir-or-readonly-db-or-repo-list>",
+    "dataClassification": "internal",
+    "allowedEnvironments": [
+      "local-dev"
+    ],
+    "forbiddenOperations": [
+      "production-write",
+      "secret-read",
+      "arbitrary-shell-exec"
+    ]
+  },
+  "envSchema": {
+    "required": [
+      {
+        "name": "<SERVER_API_TOKEN>",
+        "description": "Fine-grained, least-privilege token injected at runtime via ${env:...} or interactive prompt.",
+        "secret": true,
+        "injectionSyntax": "${env:<SERVER_API_TOKEN>}",
+        "rotationDays": 90
+      }
+    ],
+    "optional": [
+      {
+        "name": "<SERVER_TIMEOUT_MS>",
+        "description": "Per-request timeout ceiling in milliseconds.",
+        "secret": false,
+        "default": "5000"
+      }
+    ]
+  },
+  "security": {
+    "nonRootUser": true,
+    "readOnlyRootFs": true,
+    "dropCapabilities": [
+      "ALL"
+    ],
+    "inheritAmbientEnv": false,
+    "egressAllowList": [],
+    "egressDenyRanges": [
+      "169.254.169.254/32",
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ],
+    "promptInjectionBoundary": "untrusted-data",
+    "lethalTrifectaCheckPassed": false,
+    "tlsRequiredForRemote": true,
+    "authSchemeForRemote": "oauth2-or-mtls"
+  },
+  "audit": {
+    "emitStructuredLogs": true,
+    "logStream": "stderr",
+    "requiredFields": [
+      "timestamp",
+      "requestId",
+      "clientId",
+      "serverId",
+      "toolName",
+      "durationMs",
+      "decision",
+      "status"
+    ],
+    "redactFields": [
+      "authorization",
+      "cookie",
+      "password",
+      "token",
+      "apiKey",
+      "connectionString",
+      "pii"
+    ],
+    "adrReference": "architecture/adr/<ADR_ID>.md",
+    "approvedBy": "<SECURITY_OR_LEAD_REVIEWER>",
+    "lastReviewedDate": "<YYYY-MM-DD>",
+    "reviewCadenceDays": 90
+  }
+}

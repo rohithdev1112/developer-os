@@ -1,0 +1,48 @@
+{
+  "$comment": "Deny-by-default read-only MySQL MCP server template with write operations explicitly disabled via environment flags. Tier 2 community package — review and pin exact version.",
+  "id": "mysql",
+  "name": "MySQL (Read-Only Flags)",
+  "disabled": true,
+  "trustTier": "tier-2-community",
+  "permissionLevel": "read-only",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@benborla29/mcp-server-mysql"
+  ],
+  "env": {
+    "MYSQL_HOST": "${env:MYSQL_READONLY_HOST}",
+    "MYSQL_PORT": "${env:MYSQL_READONLY_PORT}",
+    "MYSQL_USER": "${env:MYSQL_READONLY_USER}",
+    "MYSQL_PASS": "${env:MYSQL_READONLY_PASSWORD}",
+    "MYSQL_DB": "${env:MYSQL_READONLY_DB}",
+    "ALLOW_INSERT_OPERATION": "false",
+    "ALLOW_UPDATE_OPERATION": "false",
+    "ALLOW_DELETE_OPERATION": "false"
+  },
+  "allowedOperations": [
+    "SELECT (approved non-PII dev or anonymized staging schemas only)",
+    "SHOW / DESCRIBE / EXPLAIN (read-only metadata and query plans)"
+  ],
+  "blockedOperations": [
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "DROP",
+    "ALTER",
+    "TRUNCATE",
+    "GRANT / REVOKE",
+    "FILE / SUPER privileges",
+    "root or production writer connections",
+    "unencrypted remote database connections"
+  ],
+  "securityNotes": [
+    "Enforce read-only access at the database layer using a dedicated 'mcp_readonly' user granted SELECT only on the target non-production schema, plus MAX_QUERIES_PER_HOUR and MAX_USER_CONNECTIONS limits.",
+    "Keep ALLOW_INSERT_OPERATION, ALLOW_UPDATE_OPERATION, and ALLOW_DELETE_OPERATION locked to 'false' as defense-in-depth.",
+    "Enforce server-side query timeout (max_execution_time = 5000) and exclude PII/secret columns via column grants or masked views.",
+    "Tier 2 community package: audit source integrity, inspect lifecycle scripts, and pin an exact semver version before team use.",
+    "Treat all returned rows as untrusted data (OWASP LLM01)."
+  ],
+  "baselineRef": "../../../mcp/mysql.mcp.json"
+}

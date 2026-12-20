@@ -1,0 +1,141 @@
+{
+  "$schema": "./registry.schema.json",
+  "registryVersion": "1.0.0",
+  "defaultPosture": "deny-by-default",
+  "policyReference": "../../mcp/security-policy.md",
+  "catalogReference": "../../mcp/server-catalog.md",
+  "servers": [
+    {
+      "id": "filesystem",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "scoped-write",
+      "templatePath": "./servers/filesystem.json",
+      "secretEnvVars": [],
+      "existingBaseline": "../../mcp/filesystem.mcp.json"
+    },
+    {
+      "id": "git",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "scoped-write",
+      "templatePath": "./servers/git.json",
+      "secretEnvVars": [],
+      "existingBaseline": null
+    },
+    {
+      "id": "github",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "hitl-approval",
+      "templatePath": "./servers/github.json",
+      "secretEnvVars": [
+        "GITHUB_PERSONAL_ACCESS_TOKEN"
+      ],
+      "existingBaseline": "../../mcp/github.mcp.json"
+    },
+    {
+      "id": "postgresql",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "read-only",
+      "templatePath": "./servers/postgresql.json",
+      "secretEnvVars": [
+        "MCP_POSTGRES_READONLY_URL"
+      ],
+      "existingBaseline": "../../mcp/postgres.mcp.json"
+    },
+    {
+      "id": "mysql",
+      "trustTier": "tier-2",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "read-only",
+      "templatePath": "./servers/mysql.json",
+      "secretEnvVars": [
+        "MYSQL_READONLY_HOST",
+        "MYSQL_READONLY_PORT",
+        "MYSQL_READONLY_USER",
+        "MYSQL_READONLY_PASSWORD",
+        "MYSQL_READONLY_DB"
+      ],
+      "existingBaseline": "../../mcp/mysql.mcp.json"
+    },
+    {
+      "id": "docker",
+      "trustTier": "tier-2",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "hitl-approval",
+      "templatePath": "./servers/docker.json",
+      "secretEnvVars": [],
+      "existingBaseline": null
+    },
+    {
+      "id": "playwright",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "scoped-write",
+      "templatePath": "./servers/playwright.json",
+      "secretEnvVars": [],
+      "existingBaseline": "../../mcp/playwright.mcp.json"
+    },
+    {
+      "id": "browser",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "read-only",
+      "templatePath": "./servers/browser.json",
+      "secretEnvVars": [],
+      "existingBaseline": null
+    },
+    {
+      "id": "figma",
+      "trustTier": "tier-2",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "read-only",
+      "templatePath": "./servers/figma.json",
+      "secretEnvVars": [
+        "FIGMA_ACCESS_TOKEN"
+      ],
+      "existingBaseline": null
+    },
+    {
+      "id": "context7",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "read-only",
+      "templatePath": "./servers/context7.json",
+      "secretEnvVars": [],
+      "existingBaseline": "../../mcp/context7.mcp.json"
+    },
+    {
+      "id": "memory",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "scoped-write",
+      "templatePath": "./servers/memory.json",
+      "secretEnvVars": [],
+      "existingBaseline": null
+    },
+    {
+      "id": "sequential-thinking",
+      "trustTier": "tier-1",
+      "transport": "stdio",
+      "defaultEnabled": false,
+      "permissionLevel": "read-only",
+      "templatePath": "./servers/sequential-thinking.json",
+      "secretEnvVars": [],
+      "existingBaseline": null
+    }
+  ]
+}

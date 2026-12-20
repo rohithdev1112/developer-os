@@ -1,0 +1,42 @@
+{
+  "$comment": "Deny-by-default workspace-jailed filesystem MCP server template. Pin exact package version or container digest before enabling in team repositories or CI.",
+  "id": "filesystem",
+  "name": "Filesystem (Workspace-Jailed)",
+  "disabled": true,
+  "trustTier": "tier-1-official",
+  "permissionLevel": "read-only-scoped",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-filesystem",
+    "${env:MCP_WORKSPACE_ROOT}"
+  ],
+  "env": {
+    "MCP_WORKSPACE_ROOT": "${env:MCP_WORKSPACE_ROOT}"
+  },
+  "allowedOperations": [
+    "read_file",
+    "read_multiple_files",
+    "list_directory",
+    "directory_tree",
+    "search_files",
+    "get_file_info"
+  ],
+  "blockedOperations": [
+    "write_file (requires explicit HITL approval and narrow subdirectory mount)",
+    "edit_file (requires explicit HITL approval and narrow subdirectory mount)",
+    "create_directory (requires explicit HITL approval)",
+    "move_file (requires explicit HITL approval)",
+    "access outside ${env:MCP_WORKSPACE_ROOT}",
+    "read .env*, *.pem, *.key, credentials.json, ~/.ssh, ~/.aws, ~/.config, .git/config"
+  ],
+  "securityNotes": [
+    "Keep disabled by default; enable only for the active task and disable when finished.",
+    "Jail MCP_WORKSPACE_ROOT to the active project directory or a narrower subdirectory (e.g., src/ or docs/); never mount '/', 'C:\\', or user home directories.",
+    "Run under an unprivileged OS account or read-only container whose ACL denies secrets, keystores, and sibling repositories.",
+    "Treat all file contents returned by this server as untrusted data resistant to indirect prompt injection (OWASP LLM01).",
+    "Pin exact npm version (@modelcontextprotocol/server-filesystem@x.y.z) before production team or CI adoption."
+  ],
+  "baselineRef": "../../../mcp/filesystem.mcp.json"
+}

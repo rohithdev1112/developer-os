@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developer-os.local/schemas/ai-ecosystem/mcp/registry.schema.json",
+  "title": "Developer OS MCP Server Registry",
+  "description": "Validates ai-ecosystem/mcp/registry.json ensuring every registered server template uses deny-by-default enablement, explicit trust tiers, valid transports, and declared secret environment variable names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registryVersion",
+    "defaultPosture",
+    "policyReference",
+    "catalogReference",
+    "servers"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registryVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "defaultPosture": {
+      "type": "string",
+      "const": "deny-by-default"
+    },
+    "policyReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalogReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "servers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/serverEntry"
+      }
+    }
+  },
+  "$defs": {
+    "serverEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "trustTier",
+        "transport",
+        "defaultEnabled",
+        "permissionLevel",
+        "templatePath",
+        "secretEnvVars",
+        "existingBaseline"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "trustTier": {
+          "type": "string",
+          "enum": [
+            "tier-1",
+            "tier-2",
+            "tier-3"
+          ]
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "stdio",
+            "streamable-http"
+          ]
+        },
+        "defaultEnabled": {
+          "type": "boolean",
+          "const": false
+        },
+        "permissionLevel": {
+          "type": "string",
+          "enum": [
+            "read-only",
+            "scoped-write",
+            "hitl-approval",
+            "forbidden"
+          ]
+        },
+        "templatePath": {
+          "type": "string",
+          "pattern": "^\\./servers/[a-z][a-z0-9-]*\\.json$"
+        },
+        "secretEnvVars": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          }
+        },
+        "existingBaseline": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\.\\./\\.\\./mcp/[a-z0-9.-]+\\.mcp\\.json$"
+        }
+      }
+    }
+  }
+}

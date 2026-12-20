@@ -1,0 +1,61 @@
+# Continue.dev Configuration Template (Developer OS)
+#
+# Copy to .continue/config.yaml in the target repository (or ~/.continue/config.yaml).
+# Zero hardcoded secrets: reference credentials strictly via ${{ secrets.<ENV_VAR> }} or OS env.
+# See CONTINUE.md and ai-ecosystem/mcp/registry.json before enabling tools.
+
+name: developer-os-workspace
+version: 1.0.0
+schema: v1
+
+# Model-role placeholders — separate fast autocomplete from high-reasoning chat/review.
+models:
+  - name: Primary Reasoning (Chat / Edit / Architecture)
+    provider: <MODEL_PROVIDER>
+    model: <REASONING_MODEL_ID>
+    apiKey: ${{ secrets.<PRIMARY_MODEL_API_KEY> }}
+    roles:
+      - chat
+      - edit
+      - apply
+
+  - name: Fast Autocomplete
+    provider: <AUTOCOMPLETE_PROVIDER>
+    model: <FAST_AUTOCOMPLETE_MODEL_ID>
+    apiKey: ${{ secrets.<AUTOCOMPLETE_API_KEY> }}
+    roles:
+      - autocomplete
+
+  - name: Embeddings (Local or Approved Endpoint)
+    provider: <EMBEDDING_PROVIDER>
+    model: <EMBEDDING_MODEL_ID>
+    apiKey: ${{ secrets.<EMBEDDING_API_KEY> }}
+    roles:
+      - embed
+
+# Workspace rules — inherit canonical contract from AGENTS.md without duplicating it.
+rules:
+  - uses: file://AGENTS.md
+  # Scope stack-specific rules as needed instead of loading the entire .ai/ tree:
+  # - uses: file://.ai/memory/forbidden-patterns.md
+  # - uses: file://.ai/contexts/<STACK>.md
+
+# Context providers — prefer explicit, bounded context over whole-repo ingestion.
+context:
+  - provider: file
+  - provider: code
+  - provider: diff
+  - provider: problems
+
+# MCP Servers — DENY BY DEFAULT (empty list).
+# Before enabling any server, follow ai-ecosystem/mcp/server-onboarding-guide.md,
+# verify trust tier in ai-ecosystem/mcp/registry.json, pin exact versions,
+# and enforce read-only credentials at the resource layer.
+mcpServers: []
+# Example (keep disabled until scoped and approved):
+# - name: context7
+#   command: npx
+#   args:
+#     - -y
+#     - "@upstash/context7-mcp@<PINNED_VERSION>"
+#   env: {}

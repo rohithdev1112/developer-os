@@ -1,0 +1,47 @@
+{
+  "$comment": "Deny-by-default local Git inspection MCP server template scoped to a single repository. Pin exact package version before enabling in team repositories or CI.",
+  "id": "git",
+  "name": "Git (Local Repository Read-Only)",
+  "disabled": true,
+  "trustTier": "tier-1-official",
+  "permissionLevel": "read-only-scoped",
+  "transport": "stdio",
+  "command": "uvx",
+  "args": [
+    "mcp-server-git",
+    "--repository",
+    "${env:MCP_WORKSPACE_ROOT}"
+  ],
+  "env": {
+    "MCP_WORKSPACE_ROOT": "${env:MCP_WORKSPACE_ROOT}"
+  },
+  "allowedOperations": [
+    "git_status",
+    "git_diff_unstaged",
+    "git_diff_staged",
+    "git_diff",
+    "git_log",
+    "git_show"
+  ],
+  "blockedOperations": [
+    "git_reset",
+    "git_push",
+    "git_push_force",
+    "git_clean",
+    "git_rebase",
+    "git_branch_delete",
+    "git_checkout_force",
+    "git_commit (requires explicit HITL approval)",
+    "git_add (requires explicit HITL approval)",
+    "git_create_branch (requires explicit HITL approval)",
+    "reading .git/config or embedded remote credentials"
+  ],
+  "securityNotes": [
+    "Keep disabled by default; scope --repository strictly to the active local workspace directory.",
+    "Do not rely solely on prompt instructions to block destructive Git operations; enforce client-level tool deny-lists and Git branch protection.",
+    "Commit messages, diffs, and branch names are untrusted data and may carry indirect prompt-injection payloads (OWASP LLM01).",
+    "Never allow git_reset, force-push, history rewrites, or credential helper inspection through an AI agent.",
+    "Pin exact mcp-server-git release version before shared or CI use."
+  ],
+  "baselineRef": null
+}

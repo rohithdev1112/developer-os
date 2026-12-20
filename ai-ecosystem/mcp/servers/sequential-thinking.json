@@ -1,0 +1,35 @@
+{
+  "$comment": "Deny-by-default local bounded reasoning helper MCP server template with zero network access and zero filesystem writes. Pin exact version before team or CI adoption.",
+  "id": "sequential-thinking",
+  "name": "Sequential Thinking (Local Bounded Reasoning)",
+  "disabled": true,
+  "trustTier": "tier-1-official",
+  "permissionLevel": "local-stateless",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-sequential-thinking"
+  ],
+  "env": {
+    "DISABLE_THOUGHT_LOGGING": "true"
+  },
+  "allowedOperations": [
+    "sequentialthinking (local bounded step-by-step decomposition and hypothesis tracking)"
+  ],
+  "blockedOperations": [
+    "network egress or external HTTP requests",
+    "filesystem reads or writes",
+    "shell or subprocess execution",
+    "unbounded recursion or runaway thought loops (enforce max-step client guardrails)",
+    "passing raw secrets, credentials, or unredacted PII into thought payloads"
+  ],
+  "securityNotes": [
+    "Stateless local reasoning helper requiring zero credentials, zero network access, and zero filesystem write permissions.",
+    "DISABLE_THOUGHT_LOGGING='true' prevents verbose thought traces from leaking into stderr logs.",
+    "Enforce explicit step/token budgets in the MCP client to prevent runaway reasoning loops and excessive cost.",
+    "Do not include secrets, tokens, or customer PII in reasoning inputs because thought text flows through the active model provider context.",
+    "Pin exact npm version (@modelcontextprotocol/server-sequential-thinking@x.y.z) before production team or CI adoption."
+  ],
+  "baselineRef": null
+}

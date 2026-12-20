@@ -1,0 +1,62 @@
+# OpenAI Codex CLI Configuration Template (Developer OS)
+#
+# Copy to ~/.codex/config.toml (global) or .codex/config.toml (project-scoped, if trusted).
+# Never commit API keys, tokens, or ambient credentials.
+#
+# Instructions Discovery:
+# Codex CLI automatically loads AGENTS.md from the repository root (see CODEX.md).
+# Do NOT duplicate universal engineering or security rules in this file.
+
+# Model placeholder — pin an approved model ID from your organization policy.
+model = "<CODEX_MODEL_ID>"
+
+# Reasoning effort preset (adjust per task complexity: low | medium | high).
+model_reasoning_effort = "medium"
+
+# Sandbox policy (least-privilege default).
+# Restricts filesystem writes to the active workspace and blocks outbound network unless approved.
+sandbox_mode = "workspace-write"
+
+# Approval policy — require explicit human approval before risky/external actions.
+# Options typically include: "untrusted" | "on-request" | "on-failure" | "never" (avoid "never").
+approval_policy = "on-request"
+
+# Reference repository instructions contract explicitly when configuring profiles.
+project_doc_fallback_filenames = ["AGENTS.md", "CODEX.md"]
+
+[sandbox_workspace_write]
+# Deny network egress inside the sandbox by default (override per session only when justified).
+network_access = false
+# Keep writable roots limited strictly to the workspace directory.
+writable_roots = []
+
+[shell_environment_policy]
+# Avoid leaking ambient secrets into tool subprocesses.
+inherit = "core"
+exclude = ["*_SECRET*", "*_TOKEN*", "*_KEY*", "*_PASSWORD*", "DATABASE_URL", "AWS_*"]
+
+# ---------------------------------------------------------------------------
+# MCP Server Placeholders (DENY BY DEFAULT)
+# ---------------------------------------------------------------------------
+# Enable ONLY approved servers from ai-ecosystem/mcp/registry.json after
+# completing ai-ecosystem/mcp/server-onboarding-guide.md and pinning versions.
+# Read mcp/security-policy.md before uncommenting any block below.
+#
+# [mcp_servers.context7]
+# command = "npx"
+# args = ["-y", "@upstash/context7-mcp@<PINNED_VERSION>"]
+# enabled = false
+# startup_timeout_sec = 20
+# tool_timeout_sec = 30
+#
+# [mcp_servers.github]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-github@<PINNED_VERSION>"]
+# enabled = false
+# env_vars = ["GITHUB_MCP_TOKEN"]
+#
+# [mcp_servers.postgresql]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-postgres@<PINNED_VERSION>"]
+# enabled = false
+# env_vars = ["POSTGRES_READONLY_URL"]

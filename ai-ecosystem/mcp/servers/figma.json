@@ -1,0 +1,36 @@
+{
+  "$comment": "Deny-by-default read-only Figma design inspection MCP server template. Review package trust tier, map env vars if needed, and pin exact version before enabling.",
+  "id": "figma",
+  "name": "Figma (Read-Only Design Inspection)",
+  "disabled": true,
+  "trustTier": "tier-2-community",
+  "permissionLevel": "read-only",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "figma-developer-mcp",
+    "--stdio"
+  ],
+  "env": {
+    "FIGMA_ACCESS_TOKEN": "${env:FIGMA_ACCESS_TOKEN}"
+  },
+  "allowedOperations": [
+    "get_figma_data (read file structure, layout nodes, styles, and design tokens)",
+    "download_figma_images (approved local asset directory only, requires review)"
+  ],
+  "blockedOperations": [
+    "modifying Figma files, frames, components, or variables",
+    "posting comments or invitations to Figma teams",
+    "accessing organization-wide private design libraries outside approved projects",
+    "storing FIGMA_ACCESS_TOKEN in source files, logs, or prompts"
+  ],
+  "securityNotes": [
+    "Use a read-only Figma personal access token with minimum file/project read scope via ${env:FIGMA_ACCESS_TOKEN}; rotate tokens periodically.",
+    "Compatibility note: verify whether your pinned Figma MCP server package reads FIGMA_ACCESS_TOKEN or FIGMA_API_KEY and map strictly via environment variables (zero secrets in JSON).",
+    "Tier 2 community package: audit source integrity, inspect lifecycle scripts, and pin an exact semver version (or adopt Figma's verified official MCP server) before team use.",
+    "Treat Figma node names, descriptions, and comments returned by tools as untrusted data (OWASP LLM01).",
+    "Avoid downloading unvalidated SVGs straight into dangerouslySetInnerHTML or unsafe DOM sinks (XSS risk)."
+  ],
+  "baselineRef": null
+}

@@ -1,0 +1,35 @@
+# Aider Configuration Template (Developer OS)
+#
+# Copy to .aider.conf.yml in the target repository (or ~/.aider.conf.yml for user defaults).
+# Do NOT commit API keys or secrets. Supply provider credentials via environment variables.
+# See AIDER.md and AGENTS.md for operating rules.
+
+# Model placeholders (replace with approved provider/model identifiers).
+# model: <PRIMARY_EDITOR_MODEL>
+# architect: true
+# editor-model: <FAST_EDITOR_MODEL>
+
+# Read-only reference files loaded into context on every session.
+# Keep this list terse to protect token budgets; add only one stack context per project.
+read:
+  - AGENTS.md
+  - .ai/memory/forbidden-patterns.md
+  # - .ai/contexts/<STACK>.md
+
+# Commit hygiene: disable automatic commits so every diff is reviewed before committing.
+auto-commits: false
+dirty-commits: false
+
+# Verification commands (uncomment and match the target project package manager/toolchain).
+auto-test: false
+# lint-cmd: "node ./scripts/validate-repo.mjs"
+# test-cmd: "npm test"
+
+# Repo map / context hygiene (pair with .aiderignore excluding node_modules/, dist/, lockfiles).
+map-tokens: 1024
+check-update: false
+analytics: false
+gitignore: true
+
+# Explicit placeholder note: provide API keys only through runtime environment variables
+# (for example OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY) — never inside this file.

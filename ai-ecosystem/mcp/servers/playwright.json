@@ -1,0 +1,39 @@
+{
+  "$comment": "Deny-by-default isolated headless Playwright MCP server template restricted to core verification capabilities. Pin exact version before team or CI adoption.",
+  "id": "playwright",
+  "name": "Playwright (Isolated Headless)",
+  "disabled": true,
+  "trustTier": "tier-1-vendor",
+  "permissionLevel": "read-only-scoped",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "@playwright/mcp",
+    "--headless",
+    "--isolated",
+    "--caps=core"
+  ],
+  "env": {},
+  "allowedOperations": [
+    "navigate (localhost or approved test/staging origins only)",
+    "snapshot (accessibility tree and DOM inspection)",
+    "screenshot (visual regression and layout checks)",
+    "console_messages / network_requests inspection on test apps"
+  ],
+  "blockedOperations": [
+    "sharing personal logged-in browser profiles, cookies, or saved passwords",
+    "authenticated production admin sessions",
+    "accessing cloud metadata or private internal IPs (169.254.169.254, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) unless explicitly targeting localhost test server",
+    "submitting external forms or mutations without explicit HITL approval",
+    "browsing arbitrary untrusted external sites while sensitive local MCP servers are enabled"
+  ],
+  "securityNotes": [
+    "--headless and --isolated enforce an ephemeral browser context with zero persistent cookies, tokens, or personal Chrome state.",
+    "--caps=core limits capabilities to essential DOM/navigation checks; omit vision, PDF, and extra caps unless explicitly required.",
+    "Web page DOM, console output, and fetched resources are untrusted prompt-injection vectors (OWASP LLM01).",
+    "Prevent Lethal Trifecta chaining: do not keep sensitive local DB/repo write servers active alongside untrusted web browsing.",
+    "Pin exact npm version (@playwright/mcp@x.y.z) before shared team or CI use."
+  ],
+  "baselineRef": "../../../mcp/playwright.mcp.json"
+}
